@@ -5,32 +5,34 @@ subtitle: '(Open Source Rebuild Series)'
 
 
 # Overview
+[src.fedoraproject.org](https://src.fedoraproject.org) hosts the source rpm (srpm) of fedora. In this post, we build the banner rpm from source.
 
 
-# Prepare Lab
-- Clone code.
+# Lab
+Set up a fedora container to build and run the rpm.
+
 ```sh
 host$ git clone https://github.com/thachmpham/lab.git
 ```
 
-
-- Build container.
 ```sh
 host$ cd build/rpm
 host$ docker compose build
 host$ docker compose up --detach
 ```
 
-
-- Access container.
+To access the container.
 ```sh
 host$ docker exec -it rpm bash
 ```
 
 
-# Banner
-## Clone
-- Clone project.
+# Build
+
+:::::::::::::: {.columns}
+::: {.column width=50%}
+
+Step 1: Clone code.
 ```sh
 $ git clone https://src.fedoraproject.org/rpms/banner.git
 $ cd banner
@@ -40,18 +42,12 @@ $ tree
 .
 ├── banner.spec
 └── sources
-```
 
-
-- Download source code.
-```sh
 $ spectool -g banner.spec
 Downloaded: banner-1.3.6.tar.gz
 ```
 
-
-## Prepare
-- Prepare rpmbuild directory.
+Step 2: Prepare rpmbuild directory.
 ```sh
 $ cp banner-1.3.6.tar.gz ~/rpmbuild/SOURCES/
 
@@ -72,9 +68,11 @@ $ tree ~/rpmbuild/
     └── banner-1.3.6.tar.gz
 ```
 
+:::
+::: {.column width=50%}
 
-## Build
-- Build rpm.
+
+Step 3: Build rpm.
 ```sh
 $ rpmbuild -bb --noprep --noclean banner.spec
 
@@ -95,9 +93,7 @@ $ tree ~/rpmbuild/
     └── banner-1.3.6.tar.gz
 ```
 
-
-## Install
-- Install rpm.
+Step 4: Install rpm.
 ```sh
 $ rpm -iv ~/rpmbuild/RPMS/aarch64/banner-1.3.6-1.fc44.aarch64.rpm
 banner-1.3.6-1.fc44.aarch64
@@ -108,9 +104,11 @@ $ rpm -ql banner-1.3.6-1.fc44.aarch64
 /usr/share/man/man1/banner.1.gz
 ```
 
+:::
+::::::::::::::
 
-## Run
-- Run banner.
+
+# Run
 ```sh
 $ /usr/bin/banner 'hello'
 
