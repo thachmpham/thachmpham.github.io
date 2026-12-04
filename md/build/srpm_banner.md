@@ -10,12 +10,9 @@ subtitle: '(Open Source Rebuild Series)'
 
 # Lab
 Set up a fedora container to build and run the rpm.
-
 ```sh
 host$ git clone https://github.com/thachmpham/lab.git
-```
 
-```sh
 host$ cd build/rpm
 host$ docker compose build
 host$ docker compose up --detach

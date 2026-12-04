@@ -34,21 +34,24 @@ Simulate the disk IO error (EIO) with dm-error:
 ::::::::::::::
 
 
-# Setup Lab
-- Setup: [**Alpine 1 Node**](/html/lab/alpine_1n.html).
-- Install packages.
+# Lab
+
+Step 1: Setup lab [**Alpine 1 Node**](/html/lab/alpine_1n.html).
+
+Step 2: Install packages.
 ```sh
 vm$ apk add device-mapper lsblk dmesg e2fsprogs-extra
 ```
 
-
-# Create Devices
-- Create a regular file, size of 2G.
+Step 3: Create a regular file, size of 2G.
 ```sh
 vm$ dd if=/dev/zero of=file0.img bs=1M count=2048
 ```
 
-- Create a loop device on top of the file.
+:::::::::::::: {.columns}
+::: {.column width=50%}
+
+Step 4: Create a loop device on top of the file.
 ```sh
 # find a free loop device
 vm$ losetup -f
@@ -66,7 +69,10 @@ NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
 loop0    7:0    0    2G  0 loop
 ```
 
-- Create a dm-linear device on top of the loop device.
+:::
+::: {.column width=50%}
+
+Step 5: Create a dm-linear device on top of the loop device.
 ```sh
 # get size of loop device, unit: 512-byte sector
 vm$ blockdev --getsz /dev/loop0
@@ -85,9 +91,16 @@ loop0    7:0    0    2G  0 loop
 └─dm0  253:0    0    2G  0 dm
 ```
 
+:::
+::::::::::::::
+
 
 # Inject IO Errors
-- Show partition tables. The dm-linear device has 4194304 sectors. Size of a sector is 512 bytes.
+
+:::::::::::::: {.columns}
+::: {.column width=50%}
+
+Step 1: Show partition tables. The dm-linear device has 4194304 sectors. Size of a sector is 512 bytes.
 ```sh
 vm$ fdisk -l
 Disk /dev/dm-0: 2048 MB, 2147483648 bytes, 4194304 sectors
@@ -95,7 +108,7 @@ Disk /dev/dm-0: 2048 MB, 2147483648 bytes, 4194304 sectors
 Units: sectors of 1 * 512 = 512 bytes
 ```
 
-- Inject IO errors to the last one-third part of dm0, from sector 3145728, size of 1048576 sectors.
+Step 2: Inject IO errors to the last one-third part of dm0, from sector 3145728, size of 1048576 sectors.
 ```sh
 # inject IO errors
 vm$ dmsetup reload dm0 << EOF
@@ -104,7 +117,10 @@ vm$ dmsetup reload dm0 << EOF
 EOF
 ```
 
-- Activate the setting.
+:::
+::: {.column width=50%}
+
+Step 3: Activate the setting.
 ```sh
 # after injected, the setting still inactive
 vm$ dmsetup table --inactive
@@ -120,9 +136,12 @@ dm0: 0 3145728 linear 7:0 0
 dm0: 3145728 1048576 error
 ```
 
+:::
+::::::::::::::
+
 
 # IO Error on Block Operations
-- Read from the error area with dd.
+Step 1: Read from the error area with dd.
 ```sh
 vm$ dd if=/dev/dm-0 of=/dev/null bs=512 count=1 skip=3145728
 dd: /dev/dm-0: I/O error
@@ -131,9 +150,7 @@ vm$ dmesg -wT
 Buffer I/O error on dev dm-0, logical block 393216, async page read
 ```
 
-
-# IO Error on File Operations
-- Reset the dm0 device, remove all error injection.
+Step 2: Cleanup. Reset the dm0 device, remove all error injection.
 ```sh
 vm$ dmsetup reload dm0 --table '0 4194304 linear /dev/loop0 0'
 
@@ -143,23 +160,27 @@ vm$ dmsetup table dm0
 0 4194304 linear 7:0 0
 ```
 
-- Make filesystem and mount.
+
+# IO Error on File Operations
+
+:::::::::::::: {.columns}
+::: {.column width=50%}
+
+Step 1: Make filesystem and mount.
 ```sh
 vm$ mkdir /mnt/dm0
-
 vm$ mkfs.ext4 /dev/dm-0
-
 vm$ mount /dev/dm-0 /mnt/dm0
 ```
 
-- Create test files.
+Step 2: Create test files.
 ```sh
 vm$ echo 'Hello A' > /mnt/dm0/file_a
 vm$ echo 'Hello B' > /mnt/dm0/file_b
 vm$ echo 'Hello C' > /mnt/dm0/file_c
 ```
 
-- Get block size.
+Step 3: Get block size.
 ```sh
 vm$ dumpe2fs -h /dev/dm-0
 Block size:     4096
@@ -167,7 +188,7 @@ Block size:     4096
 # size of each block on /dev/dm-0: 4096 bytes
 ```
 
-- Find the sector of file_a.
+Step 4: Find the sector of file_a.
 ```sh
 # find the block where file_a locates
 vm$ debugfs -R 'stat file_a' /dev/dm-0
@@ -192,7 +213,7 @@ vm$ echo '136314880 / 512' | bc
 #   size of 8 bytes (within 1 sector).
 ```
 
-- Find the sector of file_b.
+Step 5: Find the sector of file_b.
 ```sh
 # find the block where file_b locates
 vm$ debugfs -R 'stat file_b' /dev/dm-0
@@ -217,7 +238,10 @@ vm$ echo '138412032 / 512' | bc
 #   size of 8 bytes (within 1 sector).
 ```
 
-- Find the sector of file_c.
+:::
+::: {.column width=50%}
+
+Step 6: Find the sector of file_c.
 ```sh
 # find the block where file_c locates
 vm$ debugfs -R 'stat file_c' /dev/dm-0
@@ -235,7 +259,7 @@ vm$ echo '33793 * 4096 / 512' | bc
 ```
 
 
-- Inject IO errors to the sector of file_b.
+Step 7: Inject IO errors to the sector of file_b.
 ```sh
 # layout
 # sector 0      to sector 270336:   dm-linear
@@ -252,24 +276,24 @@ vm$ dmsetup resume dm0
 
 vm$ dmsetup table dm0
 0 270336 linear 7:0 0
-270336 1 error 
+270336 1 error
 270337 3923967 linear 7:0 270337
 ```
 
-- Unmount and mount.
+Step 8: Unmount and mount.
 ```sh
 vm$ umount /mnt/dm0
 
 vm$ mount /dev/dm-0 /mnt/dm0
 ```
 
-- Read data from file_b, which injected error.
+Step 9: Read data from file_b, which injected error.
 ```sh
 vm$ cat /mnt/dm0/file_b
 cat: read error: I/O error
 ```
 
-- Read data from file_a, file_c, which not injected error.
+Step 10: Read data from file_a, file_c, which not injected error.
 ```sh
 vm$ cat /mnt/dm0/file_a
 Hello A
@@ -278,7 +302,7 @@ vm$ cat /mnt/dm0/file_c
 Hello C
 ```
 
-- Cleanup after test, remove error injection.
+Step 11: Cleanup after test, remove error injection.
 ```sh
 vm$ dmsetup reload dm0 --table '0 4194304 linear /dev/loop0 0'
 
@@ -288,7 +312,7 @@ vm$ dmsetup table dm0
 0 4194304 linear 7:0 0
 ```
 
-- After remove error, able to read the files again.
+Step 12: After remove error, able to read the files again.
 ```sh
 vm$ cat /mnt/dm0/file_a
 Hello A
@@ -299,6 +323,9 @@ Hello B
 vm$ cat /mnt/dm0/file_c
 Hello C
 ```
+
+:::
+::::::::::::::
 
 
 # References
