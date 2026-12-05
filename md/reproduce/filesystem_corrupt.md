@@ -5,7 +5,7 @@ subtitle: '(Reproduce & Troubleshoot Series)'
 
 
 # Overview
-When an inode becomes invalid, the filesystem is considered as corrupted. 
+When an inode becomes invalid, the filesystem is considered as corrupted.
 
 Cases to investigate:
 
@@ -184,7 +184,7 @@ Step 6: Mount and list files.
 ```sh
 vm$ mount /dev/vda1 /mnt/vda1/
 vm$ ls -lh /mnt/vda1
-total 20K    
+total 20K
 crw-r--r--    1 root     root      243,  10 Sep 18 15:08 file_b
 ```
 

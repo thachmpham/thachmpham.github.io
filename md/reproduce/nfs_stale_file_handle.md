@@ -5,7 +5,9 @@ subtitle: '(Reproduce & Troubleshoot Series)'
 
 
 # Overview
-When an NFS client accesses an inode that no longer available on the NFS server, the stale file handle error (ESTALE) occurs. Common reasons:
+When an NFS client accesses an inode that no longer available on the NFS server, the stale file handle error (ESTALE) occurs.
+
+Cases to reproduce:
 
 - While the client currently opens an NFS directory, the server deletes it.
 - While the client currently opens an NFS directory, the server un-exports it and exports a different directory.
