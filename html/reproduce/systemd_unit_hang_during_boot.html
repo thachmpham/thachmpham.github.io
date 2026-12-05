@@ -118,15 +118,14 @@ class="toc-section-number">1</span> Overview</a></li>
 class="toc-section-number">2</span> Lab</a></li>
 <li><a href="#reproduce" id="toc-reproduce"><span
 class="toc-section-number">3</span> Reproduce</a></li>
-<li><a href="#trick" id="toc-trick"><span
-class="toc-section-number">4</span> Trick</a>
+<li><a href="#troubleshoot" id="toc-troubleshoot"><span
+class="toc-section-number">4</span> Troubleshoot</a>
 <ul>
 <li><a href="#rescue-mode" id="toc-rescue-mode"><span
 class="toc-section-number">4.1</span> Rescue Mode</a></li>
-<li><a href="#forward-journal-log-to-console"
-id="toc-forward-journal-log-to-console"><span
-class="toc-section-number">4.2</span> Forward Journal Log to
-Console</a></li>
+<li><a href="#journal-log-to-console"
+id="toc-journal-log-to-console"><span
+class="toc-section-number">4.2</span> Journal Log to Console</a></li>
 <li><a href="#additional-console" id="toc-additional-console"><span
 class="toc-section-number">4.3</span> Additional Console</a></li>
 </ul></li>
@@ -136,21 +135,18 @@ class="toc-section-number">5</span> References</a></li>
 </nav>
 <h1 data-number="1" id="overview"><span
 class="header-section-number">1</span> Overview</h1>
-<p>A systemd unit hang during boot, before the login prompt.</p>
+<p>Investigate the case that a systemd unit hang during boot, before the
+login prompt.</p>
 <h1 data-number="2" id="lab"><span
 class="header-section-number">2</span> Lab</h1>
-<ul>
-<li>Setup lab: <a href="/html/lab/fedora_1n.html">Fedora 1 Node</a></li>
-</ul>
+<p>Setup lab: <a href="/html/lab/fedora_1n.html">Fedora 1 Node</a></p>
 <h1 data-number="3" id="reproduce"><span
 class="header-section-number">3</span> Reproduce</h1>
-<ul>
-<li>Install httpd.</li>
-</ul>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p>Step 1: Install httpd.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> dnf install httpd</span></code></pre></div>
-<ul>
-<li>Create a loop script.</li>
-</ul>
+<p>Step 2: Create a loop script.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> vi /usr/bin/loop.sh</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># -------------------- #</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/bash</span></span>
@@ -168,10 +164,8 @@ class="header-section-number">3</span> Reproduce</h1>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co"># -------------------- #</span></span>
 <span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> chmod 777 /usr/bin/loop.sh</span></code></pre></div>
-<ul>
-<li>Modify httpd service: Start from the loop.sh file, and before the
-login promt serial-getty@ttyS0.service.</li>
-</ul>
+<p>Step 3: Modify httpd service to start from loop.sh. It starts before
+the login promt, serial-getty@ttyS0.service.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl cat httpd.service</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># /usr/lib/systemd/system/httpd.service</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -183,63 +177,40 @@ login promt serial-getty@ttyS0.service.</li>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="ex">[Service]</span></span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="va">Type</span><span class="op">=</span>notify</span>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="va">ExecStart</span><span class="op">=</span>/usr/bin/loop.sh</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="va">ExecStop</span><span class="op">=</span>pkill <span class="ex">loop.sh</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl daemon-reload</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl list-dependencies httpd.service <span class="at">--before</span></span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="ex">httpd.service</span></span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="ex">├─serial-getty@ttyS0.service</span></span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="ex">└─shutdown.target</span></span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="ex">...</span></span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl list-dependencies serial-getty@ttyS0.service <span class="at">--after</span></span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="ex">serial-getty@ttyS0.service</span></span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="ex">├─dev-ttyS0.device</span></span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  <span class="ex">├─httpd.service</span></span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="ex">...</span></span></code></pre></div>
-<ul>
-<li>Enable to start httpd.service on boot.</li>
-</ul>
-<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl enable httpd</span></code></pre></div>
-<ul>
-<li>Reboot.</li>
-</ul>
-<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> reboot</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># reboot hang for 5 minutes without login prompt</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># because http.service stuck in loop.sh</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># timeline:</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">#   http.service</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">#       =&gt; /usr/bin/loop.sh (5min)</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">#   serial-getty@ttyS0.service</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">#       =&gt; login prompt</span></span></code></pre></div>
-<h1 data-number="4" id="trick"><span
-class="header-section-number">4</span> Trick</h1>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="va">ExecStop</span><span class="op">=</span>pkill <span class="ex">loop.sh</span></span></code></pre></div>
+</div><div class="column" style="width:50%;">
+<p>Step 4: Reload new configuration.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl daemon-reload</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl list-dependencies httpd.service <span class="at">--before</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">httpd.service</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="ex">├─serial-getty@ttyS0.service</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="ex">└─shutdown.target</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl list-dependencies serial-getty@ttyS0.service <span class="at">--after</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="ex">serial-getty@ttyS0.service</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="ex">├─dev-ttyS0.device</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="ex">├─httpd.service</span></span></code></pre></div>
+<p>Step 5: Enable starting httpd.service on boot.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl enable httpd</span></code></pre></div>
+<p>Step 6: Reboot.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> reboot</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># reboot hang for 5 minutes without login prompt</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># because http.service stuck in loop.sh</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># timeline:</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co">#   http.service</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co">#       =&gt; /usr/bin/loop.sh (5min)</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co">#   serial-getty@ttyS0.service</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co">#       =&gt; login prompt</span></span></code></pre></div>
+</div>
+</div>
+<h1 data-number="4" id="troubleshoot"><span
+class="header-section-number">4</span> Troubleshoot</h1>
 <h2 data-number="4.1" id="rescue-mode"><span
 class="header-section-number">4.1</span> Rescue Mode</h2>
-<ul>
-<li>Use the kernel parameter ‘systemd.unit=rescue.target’ to boot to
-rescue mode.</li>
-</ul>
-<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>                               <span class="ex">GRUB</span> version 2.12</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a> <span class="ex">+----------------------------------------------------------------------------+</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">load_video</span>                                                                  <span class="kw">|</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="bu">set</span> gfxpayload=keep                                                         <span class="kw">|</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">insmod</span> gzio                                                                 <span class="kw">|</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">linux</span> <span class="er">(</span><span class="va">$root</span><span class="kw">)</span><span class="ex">/vmlinuz-6.19.10-300.fc44.x86_64</span> root=/dev/mapper/systemVG-LVR\|</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">oot</span> ro  no_timer_check console=tty1 console=ttyS0,115200n8 systemd.unit=res<span class="dt">\|</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">uce.target</span>                                                                  <span class="kw">|</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">initrd</span> <span class="er">(</span><span class="va">$root</span><span class="kw">)</span><span class="ex">/initramfs-6.19.10-300.fc44.x86_64.img</span>                        <span class="kw">|</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a> <span class="ex">+----------------------------------------------------------------------------+</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>      <span class="ex">Minimum</span> Emacs-like screen editing is supported. TAB lists</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>      <span class="ex">completions.</span> Press Ctrl-x or F10 to boot, Ctrl-c or F2 for</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>      <span class="ex">a</span> command-line or ESC to discard edits and return to the GRUB menu.</span></code></pre></div>
-<ul>
-<li>Enable boot menu if it is not shown during boot.</li>
-</ul>
+<p>Step 1: If boot menu is not shown during boot, enable it through grub
+configuration</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> vi /etc/default/grub</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># -------------------- #</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="va">GRUB_TERMINAL_INPUT</span><span class="op">=</span><span class="st">&quot;serial&quot;</span></span>
@@ -250,13 +221,8 @@ rescue mode.</li>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co"># -------------------- #</span></span>
 <span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> grub2-mkconfig <span class="at">-o</span> /boot/grub2/grub.cfg</span></code></pre></div>
-<h2 data-number="4.2" id="forward-journal-log-to-console"><span
-class="header-section-number">4.2</span> Forward Journal Log to
-Console</h2>
-<ul>
-<li>Use the kernel parameters ‘systemd.journald.forward_to_console=1’ to
-forward journal log to console.</li>
-</ul>
+<p>Step 2: On the boot menu, add ‘systemd.unit=rescue.target’ to kernel
+parameters.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>                               <span class="ex">GRUB</span> version 2.12</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a> <span class="ex">+----------------------------------------------------------------------------+</span></span>
@@ -264,118 +230,125 @@ forward journal log to console.</li>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="bu">set</span> gfxpayload=keep                                                         <span class="kw">|</span></span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">insmod</span> gzio                                                                 <span class="kw">|</span></span>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">linux</span> <span class="er">(</span><span class="va">$root</span><span class="kw">)</span><span class="ex">/vmlinuz-6.19.10-300.fc44.x86_64</span> root=/dev/mapper/systemVG-LVR\|</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">oot</span> ro  no_timer_check console=tty1 console=ttyS0,115200n8 systemd.journald<span class="dt">\|</span></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">.forward_to_console=1</span>                                                       <span class="kw">|</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">oot</span> ro  no_timer_check console=tty1 console=ttyS0,115200n8 systemd.unit=res<span class="dt">\|</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">uce.target</span>                                                                  <span class="kw">|</span></span>
 <span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">initrd</span> <span class="er">(</span><span class="va">$root</span><span class="kw">)</span><span class="ex">/initramfs-6.19.10-300.fc44.x86_64.img</span>                        <span class="kw">|</span></span>
 <span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a> <span class="ex">+----------------------------------------------------------------------------+</span></span>
 <span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>      <span class="ex">Minimum</span> Emacs-like screen editing is supported. TAB lists</span>
 <span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>      <span class="ex">completions.</span> Press Ctrl-x or F10 to boot, Ctrl-c or F2 for</span>
 <span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>      <span class="ex">a</span> command-line or ESC to discard edits and return to the GRUB menu.</span></code></pre></div>
-<ul>
-<li>The log of loop.sh will be shown in the console.</li>
-</ul>
-<div class="sourceCode" id="cb9"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">[</span>   39.843013] loop.sh<span class="pp">[</span><span class="ss">1007</span><span class="pp">]</span>: httpd: <span class="er">loop</span> <span class="ex">1</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">[</span>   40.885196] loop.sh<span class="pp">[</span><span class="ss">1007</span><span class="pp">]</span>: httpd: <span class="er">loop</span> <span class="ex">2</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">...</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="bu">[</span>   60.393537] loop.sh<span class="pp">[</span><span class="ss">1007</span><span class="pp">]</span>: httpd: <span class="er">loop</span> <span class="ex">21</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="bu">[</span>   61.418861] loop.sh<span class="pp">[</span><span class="ss">1007</span><span class="pp">]</span>: httpd: <span class="er">loop</span> <span class="ex">22</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="ex">...</span></span></code></pre></div>
+<h2 data-number="4.2" id="journal-log-to-console"><span
+class="header-section-number">4.2</span> Journal Log to Console</h2>
+<p>Step 1: Use the kernel parameters
+‘systemd.journald.forward_to_console=1’ to forward journal log to
+console.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>                               <span class="ex">GRUB</span> version 2.12</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a> <span class="ex">+----------------------------------------------------------------------------+</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">load_video</span>                                                                  <span class="kw">|</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="bu">set</span> gfxpayload=keep                                                         <span class="kw">|</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">insmod</span> gzio                                                                 <span class="kw">|</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">linux</span> <span class="er">(</span><span class="va">$root</span><span class="kw">)</span><span class="ex">/vmlinuz-6.19.10-300.fc44.x86_64</span> root=/dev/mapper/systemVG-LVR\|</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">oot</span> ro  no_timer_check console=tty1 console=ttyS0,115200n8 systemd.journald<span class="dt">\|</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">.forward_to_console=1</span>                                                       <span class="kw">|</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">initrd</span> <span class="er">(</span><span class="va">$root</span><span class="kw">)</span><span class="ex">/initramfs-6.19.10-300.fc44.x86_64.img</span>                        <span class="kw">|</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a> <span class="ex">+----------------------------------------------------------------------------+</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>      <span class="ex">Minimum</span> Emacs-like screen editing is supported. TAB lists</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>      <span class="ex">completions.</span> Press Ctrl-x or F10 to boot, Ctrl-c or F2 for</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>      <span class="ex">a</span> command-line or ESC to discard edits and return to the GRUB menu.</span></code></pre></div>
+<p>The log of loop.sh will be shown in the console.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">[</span>   39.843013] loop.sh<span class="pp">[</span><span class="ss">1007</span><span class="pp">]</span>: httpd: <span class="er">loop</span> <span class="ex">1</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">[</span>   40.885196] loop.sh<span class="pp">[</span><span class="ss">1007</span><span class="pp">]</span>: httpd: <span class="er">loop</span> <span class="ex">2</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="bu">[</span>   60.393537] loop.sh<span class="pp">[</span><span class="ss">1007</span><span class="pp">]</span>: httpd: <span class="er">loop</span> <span class="ex">21</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="bu">[</span>   61.418861] loop.sh<span class="pp">[</span><span class="ss">1007</span><span class="pp">]</span>: httpd: <span class="er">loop</span> <span class="ex">22</span></span></code></pre></div>
 <h2 data-number="4.3" id="additional-console"><span
 class="header-section-number">4.3</span> Additional Console</h2>
-<ul>
-<li>Modify the start_vm.sh script. Use parameter ‘-serial pty:/tmp/pty’
-to redirect VM console ttyS1 to file /tmp/pty on host.</li>
-</ul>
-<div class="sourceCode" id="cb10"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cont$</span> vi /ws/start_vm.sh</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># -------------------- #</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/bash</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="va">disk_a</span><span class="op">=</span><span class="st">&quot;Fedora-Server-Guest-Generic-44-1.7.x86_64.qcow2&quot;</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="va">disk_b</span><span class="op">=</span><span class="st">&quot;disk_b.qcow2&quot;</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="va">disk_c</span><span class="op">=</span><span class="st">&quot;disk_c.qcow2&quot;</span></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="ex">qemu-system-x86_64</span> <span class="at">-name</span> vm <span class="dt">\</span></span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">-m</span> 4096 <span class="dt">\</span></span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">-smp</span> cpus=2 <span class="dt">\</span></span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">-nographic</span> <span class="dt">\</span></span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">-drive</span> file=<span class="va">$disk_a</span> <span class="dt">\</span></span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">-drive</span> file=<span class="va">$disk_b</span> <span class="dt">\</span></span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">-drive</span> file=<span class="va">$disk_c</span> <span class="dt">\</span></span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">-netdev</span> user,id=net0 <span class="at">-device</span> virtio-net-pci,netdev=net0 <span class="dt">\</span></span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">-netdev</span> bridge,br=br1,id=net1 <span class="at">-device</span> virtio-net-pci,netdev=net1,mac=50:54:00:01:00:01 <span class="dt">\</span></span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">-netdev</span> bridge,br=br2,id=net2 <span class="at">-device</span> virtio-net-pci,netdev=net2,mac=50:54:00:02:00:01 <span class="dt">\</span></span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">-netdev</span> bridge,br=br3,id=net3 <span class="at">-device</span> virtio-net-pci,netdev=net3,mac=50:54:00:03:00:01 <span class="dt">\</span></span>
-<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">-serial</span> mon:stdio <span class="dt">\</span></span>
-<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">-serial</span> pty:/tmp/pty</span>
-<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="co"># -------------------- #</span></span></code></pre></div>
-<ul>
-<li>Boot to rescue mode with parameters
-‘systemd.unit=rescue.target’.</li>
-</ul>
+<p>Step 1: Modify the start_vm.sh script. Use parameter ‘-serial
+pty:/tmp/pty’ to redirect VM console ttyS1 to file /tmp/pty on host.</p>
 <div class="sourceCode" id="cb11"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>                               <span class="ex">GRUB</span> version 2.12</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a> <span class="ex">+----------------------------------------------------------------------------+</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">load_video</span>                                                                  <span class="kw">|</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="bu">set</span> gfxpayload=keep                                                         <span class="kw">|</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">insmod</span> gzio                                                                 <span class="kw">|</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">linux</span> <span class="er">(</span><span class="va">$root</span><span class="kw">)</span><span class="ex">/vmlinuz-6.19.10-300.fc44.x86_64</span> root=/dev/mapper/systemVG-LVR\|</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">oot</span> ro  no_timer_check console=tty1 console=ttyS0,115200n8 console=ttyS1,11<span class="dt">\|</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">5200n8</span> systemd.unit=rescue.target                                           <span class="kw">|</span></span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">initrd</span> <span class="er">(</span><span class="va">$root</span><span class="kw">)</span><span class="ex">/initramfs-6.19.10-300.fc44.x86_64.img</span>                        <span class="kw">|</span></span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a> <span class="ex">+----------------------------------------------------------------------------+</span></span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>      <span class="ex">Minimum</span> Emacs-like screen editing is supported. TAB lists</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>      <span class="ex">completions.</span> Press Ctrl-x or F10 to boot, Ctrl-c or F2 for</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>      <span class="ex">a</span> command-line or ESC to discard edits and return to the GRUB menu.</span></code></pre></div>
-<ul>
-<li>Start ttyS0 and ttyS0 consoles.</li>
-</ul>
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cont$</span> vi /ws/start_vm.sh</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"># -------------------- #</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/bash</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="va">disk_a</span><span class="op">=</span><span class="st">&quot;Fedora-Server-Guest-Generic-44-1.7.x86_64.qcow2&quot;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="va">disk_b</span><span class="op">=</span><span class="st">&quot;disk_b.qcow2&quot;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="va">disk_c</span><span class="op">=</span><span class="st">&quot;disk_c.qcow2&quot;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="ex">qemu-system-x86_64</span> <span class="at">-name</span> vm <span class="dt">\</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">-m</span> 4096 <span class="dt">\</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">-smp</span> cpus=2 <span class="dt">\</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">-nographic</span> <span class="dt">\</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">-drive</span> file=<span class="va">$disk_a</span> <span class="dt">\</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">-drive</span> file=<span class="va">$disk_b</span> <span class="dt">\</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">-drive</span> file=<span class="va">$disk_c</span> <span class="dt">\</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">-netdev</span> user,id=net0 <span class="at">-device</span> virtio-net-pci,netdev=net0 <span class="dt">\</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">-netdev</span> bridge,br=br1,id=net1 <span class="at">-device</span> virtio-net-pci,netdev=net1,mac=50:54:00:01:00:01 <span class="dt">\</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">-netdev</span> bridge,br=br2,id=net2 <span class="at">-device</span> virtio-net-pci,netdev=net2,mac=50:54:00:02:00:01 <span class="dt">\</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">-netdev</span> bridge,br=br3,id=net3 <span class="at">-device</span> virtio-net-pci,netdev=net3,mac=50:54:00:03:00:01 <span class="dt">\</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">-serial</span> mon:stdio <span class="dt">\</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">-serial</span> pty:/tmp/pty</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="co"># -------------------- #</span></span></code></pre></div>
+<p>Step 2: Boot to rescue mode with parameters
+‘systemd.unit=rescue.target’.</p>
 <div class="sourceCode" id="cb12"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl start serial-getty@ttyS0.service</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl start serial-getty@ttyS1.service</span></code></pre></div>
-<ul>
-<li>Find device on host that connect to VM console ttyS1.</li>
-</ul>
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>                               <span class="ex">GRUB</span> version 2.12</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a> <span class="ex">+----------------------------------------------------------------------------+</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">load_video</span>                                                                  <span class="kw">|</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="bu">set</span> gfxpayload=keep                                                         <span class="kw">|</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">insmod</span> gzio                                                                 <span class="kw">|</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">linux</span> <span class="er">(</span><span class="va">$root</span><span class="kw">)</span><span class="ex">/vmlinuz-6.19.10-300.fc44.x86_64</span> root=/dev/mapper/systemVG-LVR\|</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">oot</span> ro  no_timer_check console=tty1 console=ttyS0,115200n8 console=ttyS1,11<span class="dt">\|</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">5200n8</span> systemd.unit=rescue.target                                           <span class="kw">|</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a> <span class="kw">|</span><span class="ex">initrd</span> <span class="er">(</span><span class="va">$root</span><span class="kw">)</span><span class="ex">/initramfs-6.19.10-300.fc44.x86_64.img</span>                        <span class="kw">|</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a> <span class="ex">+----------------------------------------------------------------------------+</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>      <span class="ex">Minimum</span> Emacs-like screen editing is supported. TAB lists</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>      <span class="ex">completions.</span> Press Ctrl-x or F10 to boot, Ctrl-c or F2 for</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>      <span class="ex">a</span> command-line or ESC to discard edits and return to the GRUB menu.</span></code></pre></div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p>Step 3: Start ttyS0 and ttyS0 consoles.</p>
 <div class="sourceCode" id="cb13"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co"># switch to qemu control: ctrl-a c</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="ex">qemu</span><span class="kw">)</span> <span class="ex">info</span> chardev</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="ex">serial1:</span> filename=pty:/dev/pts/2</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="ex">parallel0:</span> filename=null</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="ex">serial0:</span> filename=mux</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="ex">serial0-base:</span> filename=stdio</span></code></pre></div>
-<ul>
-<li>Access to ttyS1.</li>
-</ul>
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl start serial-getty@ttyS0.service</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl start serial-getty@ttyS1.service</span></code></pre></div>
+<p>Step 4: Find device on host that connect to VM console ttyS1.</p>
 <div class="sourceCode" id="cb14"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cont$</span> screen /dev/pts/2 115200n8</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co"># or: screen /tmp/pty 115200n8</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># to exit screen: ctrl-a k</span></span></code></pre></div>
-<ul>
-<li>On ttyS0, start isolate default.target.</li>
-</ul>
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co"># switch to qemu control: ctrl-a c</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="ex">qemu</span><span class="kw">)</span> <span class="ex">info</span> chardev</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="ex">serial1:</span> filename=pty:/dev/pts/2</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="ex">parallel0:</span> filename=null</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="ex">serial0:</span> filename=mux</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="ex">serial0-base:</span> filename=stdio</span></code></pre></div>
+<p>Step 5: Access to ttyS1.</p>
 <div class="sourceCode" id="cb15"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl isolate default.target</span></code></pre></div>
-<ul>
-<li>On ttyS1, watch systemd jobs.</li>
-</ul>
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cont$</span> screen /dev/pts/2 115200n8</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co"># or: screen /tmp/pty 115200n8</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co"># to exit screen: ctrl-a k</span></span></code></pre></div>
+</div><div class="column" style="width:50%;">
+<p>Step 6: On ttyS0, start isolate default.target.</p>
 <div class="sourceCode" id="cb16"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> watch systemctl list-jobs</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Every</span> 2.0s: systemctl list-jobs</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="ex">JOB</span>  UNIT             TYPE  STATE</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="ex">830</span> httpd.service     start running</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="ex">645</span> multi-user.target start waiting</span></code></pre></div>
-<ul>
-<li>From the job list on ttyS1, we can identify that the boot stuck due
-to httpd.service whose state remains in running for a long time.</li>
-</ul>
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl isolate default.target</span></code></pre></div>
+<p>Step 7: On ttyS1, watch systemd jobs.</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> watch systemctl list-jobs</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Every</span> 2.0s: systemctl list-jobs</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="ex">JOB</span>  UNIT             TYPE  STATE</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="ex">830</span> httpd.service     start running</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="ex">645</span> multi-user.target start waiting</span></code></pre></div>
+<p>From the job list on ttyS1, we can identify that the boot stuck due
+to httpd.service whose state remains in running for a long time.</p>
+</div>
+</div>
 <h1 data-number="5" id="references"><span
 class="header-section-number">5</span> References</h1>
 <ul>

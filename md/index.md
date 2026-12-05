@@ -22,7 +22,7 @@ title: "A Developer Diary"
 **Docker**
 
 - [Iproute: 2 Nodes + 1 Router](/html/lab/iproute_2n1r.html).
-- [OpenSSL](/html/lab/openssl.html).
+- [Using OpenSSL](/html/lab/openssl.html).
 
 
 <br>
@@ -32,8 +32,8 @@ title: "A Developer Diary"
 
 * * * * *
 
-- [Fedora SRPM: Banner](/html/build/srpm_banner.html).
-- [OpenSSL](/html/build/openssl.html).
+- [Building Banner from SRPM](/html/build/srpm_banner.html).
+- [Building OpenSSL](/html/build/openssl.html).
 
 <br>
 
@@ -50,16 +50,16 @@ title: "A Developer Diary"
 
 ## Fault Injection
 
-* * * * * 
+* * * * *
 
-- [Disk IO Error](/html/fault_injection/disk_eio.html).
+- [Injecting Disk Error](/html/fault_injection/disk_eio.html).
 
 
 <br>
 
 ## Reproduce & Troubleshoot
 
-* * * * * 
+* * * * *
 
 **Boot**
 
@@ -89,4 +89,3 @@ title: "A Developer Diary"
 
 :::
 ::::::::::::::
-

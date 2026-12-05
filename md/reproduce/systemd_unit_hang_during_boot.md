@@ -5,20 +5,24 @@ subtitle: '(Reproduce & Troubleshoot Series)'
 
 
 # Overview
-A systemd unit hang during boot, before the login prompt.
+Investigate the case that a systemd unit hang during boot, before the login prompt.
 
 
 # Lab
-- Setup lab: [Fedora 1 Node](/html/lab/fedora_1n.html)
+Setup lab: [Fedora 1 Node](/html/lab/fedora_1n.html)
 
 
 # Reproduce
-- Install httpd.
+
+:::::::::::::: {.columns}
+::: {.column width=50%}
+
+Step 1: Install httpd.
 ```sh
 vm$ dnf install httpd
 ```
 
-- Create a loop script.
+Step 2: Create a loop script.
 ```sh
 vm$ vi /usr/bin/loop.sh
 # -------------------- #
@@ -39,7 +43,7 @@ exit 1
 vm$ chmod 777 /usr/bin/loop.sh
 ```
 
-- Modify httpd service: Start from the loop.sh file, and before the login promt serial-getty@ttyS0.service.
+Step 3: Modify httpd service to start from loop.sh. It starts before the login promt, serial-getty@ttyS0.service.
 ```sh
 vm$ systemctl cat httpd.service
 # /usr/lib/systemd/system/httpd.service
@@ -53,28 +57,32 @@ Wants=serial-getty@ttyS0.service
 Type=notify
 ExecStart=/usr/bin/loop.sh
 ExecStop=pkill loop.sh
+```
 
+:::
+::: {.column width=50%}
+
+Step 4: Reload new configuration.
+```sh
 vm$ systemctl daemon-reload
 
 vm$ systemctl list-dependencies httpd.service --before
 httpd.service
   ├─serial-getty@ttyS0.service
   └─shutdown.target
-...
 
 vm$ systemctl list-dependencies serial-getty@ttyS0.service --after
 serial-getty@ttyS0.service
   ├─dev-ttyS0.device
   ├─httpd.service
-...
 ```
 
-- Enable to start httpd.service on boot.
+Step 5: Enable starting httpd.service on boot.
 ```sh
 vm$ systemctl enable httpd
 ```
 
-- Reboot.
+Step 6: Reboot.
 ```sh
 vm$ reboot
 # reboot hang for 5 minutes without login prompt
@@ -87,10 +95,27 @@ vm$ reboot
 #       => login prompt
 ```
 
+:::
+::::::::::::::
 
-# Trick
+
+# Troubleshoot
 ## Rescue Mode
-- Use the kernel parameter 'systemd.unit=rescue.target' to boot to rescue mode.
+Step 1: If boot menu is not shown during boot, enable it through grub configuration
+```sh
+vm$ vi /etc/default/grub
+# -------------------- #
+GRUB_TERMINAL_INPUT="serial"
+GRUB_TERMINAL_OUTPUT="serial"
+GRUB_TIMEOUT_STYLE=menu
+GRUB_TIMEOUT=10
+GRUB_CMDLINE_LINUX_DEFAULT="no_timer_check console=tty1 console=ttyS0,115200n8"
+# -------------------- #
+
+vm$ grub2-mkconfig -o /boot/grub2/grub.cfg
+```
+
+Step 2: On the boot menu, add 'systemd.unit=rescue.target' to kernel parameters.
 ```sh
                                GRUB version 2.12
 
@@ -109,23 +134,9 @@ vm$ reboot
       a command-line or ESC to discard edits and return to the GRUB menu.
 ```
 
-- Enable boot menu if it is not shown during boot.
-```sh
-vm$ vi /etc/default/grub
-# -------------------- #
-GRUB_TERMINAL_INPUT="serial"
-GRUB_TERMINAL_OUTPUT="serial"
-GRUB_TIMEOUT_STYLE=menu
-GRUB_TIMEOUT=10
-GRUB_CMDLINE_LINUX_DEFAULT="no_timer_check console=tty1 console=ttyS0,115200n8"
-# -------------------- #
 
-vm$ grub2-mkconfig -o /boot/grub2/grub.cfg
-```
-
-
-## Forward Journal Log to Console
-- Use the kernel parameters 'systemd.journald.forward_to_console=1' to forward journal log to console.
+## Journal Log to Console
+Step 1: Use the kernel parameters 'systemd.journald.forward_to_console=1' to forward journal log to console.
 ```sh
                                GRUB version 2.12
 
@@ -144,19 +155,18 @@ vm$ grub2-mkconfig -o /boot/grub2/grub.cfg
       a command-line or ESC to discard edits and return to the GRUB menu.
 ```
 
-- The log of loop.sh will be shown in the console.
+The log of loop.sh will be shown in the console.
 ```sh
 [   39.843013] loop.sh[1007]: httpd: loop 1
 [   40.885196] loop.sh[1007]: httpd: loop 2
-...
+
 [   60.393537] loop.sh[1007]: httpd: loop 21
 [   61.418861] loop.sh[1007]: httpd: loop 22
-...
 ```
 
 
 ## Additional Console
-- Modify the start_vm.sh script. Use parameter '-serial pty:/tmp/pty' to redirect VM console ttyS1 to file /tmp/pty on host.
+Step 1: Modify the start_vm.sh script. Use parameter '-serial pty:/tmp/pty' to redirect VM console ttyS1 to file /tmp/pty on host.
 
 ```sh
 cont$ vi /ws/start_vm.sh
@@ -183,7 +193,7 @@ qemu-system-x86_64 -name vm \
 # -------------------- #
 ```
 
-- Boot to rescue mode with parameters 'systemd.unit=rescue.target'.
+Step 2: Boot to rescue mode with parameters 'systemd.unit=rescue.target'.
 ```sh
                                GRUB version 2.12
 
@@ -202,15 +212,16 @@ qemu-system-x86_64 -name vm \
       a command-line or ESC to discard edits and return to the GRUB menu.
 ```
 
+:::::::::::::: {.columns}
+::: {.column width=50%}
 
-- Start ttyS0 and ttyS0 consoles.
+Step 3: Start ttyS0 and ttyS0 consoles.
 ```sh
 vm$ systemctl start serial-getty@ttyS0.service
 vm$ systemctl start serial-getty@ttyS1.service
 ```
 
-
-- Find device on host that connect to VM console ttyS1.
+Step 4: Find device on host that connect to VM console ttyS1.
 ```sh
 vm$
 
@@ -223,7 +234,7 @@ serial0: filename=mux
 serial0-base: filename=stdio
 ```
 
-- Access to ttyS1.
+Step 5: Access to ttyS1.
 ```sh
 cont$ screen /dev/pts/2 115200n8
 # or: screen /tmp/pty 115200n8
@@ -231,12 +242,15 @@ cont$ screen /dev/pts/2 115200n8
 # to exit screen: ctrl-a k
 ```
 
-- On ttyS0, start isolate default.target.
+:::
+::: {.column width=50%}
+
+Step 6: On ttyS0, start isolate default.target.
 ```sh
 vm$ systemctl isolate default.target
 ```
 
-- On ttyS1, watch systemd jobs.
+Step 7: On ttyS1, watch systemd jobs.
 ```sh
 vm$ watch systemctl list-jobs
 Every 2.0s: systemctl list-jobs
@@ -246,7 +260,10 @@ JOB  UNIT             TYPE  STATE
 645 multi-user.target start waiting
 ```
 
-- From the job list on ttyS1, we can identify that the boot stuck due to httpd.service whose state remains in running for a long time.
+From the job list on ttyS1, we can identify that the boot stuck due to httpd.service whose state remains in running for a long time.
+
+:::
+::::::::::::::
 
 
 # References

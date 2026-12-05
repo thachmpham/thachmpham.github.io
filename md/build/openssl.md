@@ -1,5 +1,5 @@
 ---
-title: 'OpenSSL'
+title: 'Building OpenSSL'
 subtitle: '(Open Source Rebuild Series)'
 ---
 
@@ -7,21 +7,15 @@ subtitle: '(Open Source Rebuild Series)'
 # Overview
 Build and run tests of the [OpenSSL library](https://openssl-library.org).
 
-# Prepare Lab
-- Clone code.
+
+# Lab
+- Setup container.
 ```sh
 host$ git clone https://github.com/thachmpham/build.git
-```
 
-
-- Build container.
-```sh
 host$ cd build/openssl
-host$ docker build --tag openssl .
-```
 
-- Create container.
-```sh
+host$ docker build --tag openssl .
 host$ docker create --name h1 --hostname h1 openssl
 host$ docker start h1
 ```
@@ -32,14 +26,39 @@ host$ docker exec -it h1 bash
 ```
 
 
-# Demo: SSL Echo
+# Build
+Build.
+```sh
+$ cd openssl
+$ ./Configure
+$ make
+```
+
+Install
+```sh
+$ make install
+```
+
+
+# Test
+## SSL Echo
+
+:::::::::::::: {.columns}
+::: {.column width=50%}
+
 - Start server.
 ```sh
 h1$ cd openssl/demos/sslecho
 h1$ ./sslecho s
 ```
 
+:::
+::: {.column width=50%}
+
 - Start client.
 ```sh
 h1$ ./sshecho c 127.0.0.1
 ```
+
+:::
+::::::::::::::

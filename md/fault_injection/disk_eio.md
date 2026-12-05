@@ -1,5 +1,5 @@
 ---
-title: 'Disk IO Error'
+title: 'Injecting I/O Disk Error'
 subtitle: '(Fault Injection Series)'
 ---
 

@@ -1,5 +1,5 @@
 ---
-title: 'Fedora SRPM: Banner'
+title: 'Building Banner from SRPM'
 subtitle: '(Open Source Rebuild Series)'
 ---
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.11" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>OpenSSL</title>
+  <title>Building OpenSSL</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -107,54 +107,71 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">OpenSSL</h1>
+<h1 class="title">Building OpenSSL</h1>
 <p class="subtitle">(Open Source Rebuild Series)</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <ul>
 <li><a href="#overview" id="toc-overview"><span
 class="toc-section-number">1</span> Overview</a></li>
-<li><a href="#prepare-lab" id="toc-prepare-lab"><span
-class="toc-section-number">2</span> Prepare Lab</a></li>
-<li><a href="#demo-ssl-echo" id="toc-demo-ssl-echo"><span
-class="toc-section-number">3</span> Demo: SSL Echo</a></li>
+<li><a href="#lab" id="toc-lab"><span
+class="toc-section-number">2</span> Lab</a></li>
+<li><a href="#build" id="toc-build"><span
+class="toc-section-number">3</span> Build</a></li>
+<li><a href="#test" id="toc-test"><span
+class="toc-section-number">4</span> Test</a>
+<ul>
+<li><a href="#ssl-echo" id="toc-ssl-echo"><span
+class="toc-section-number">4.1</span> SSL Echo</a></li>
+</ul></li>
 </ul>
 </nav>
 <h1 data-number="1" id="overview"><span
 class="header-section-number">1</span> Overview</h1>
 <p>Build and run tests of the <a
 href="https://openssl-library.org">OpenSSL library</a>.</p>
-<h1 data-number="2" id="prepare-lab"><span
-class="header-section-number">2</span> Prepare Lab</h1>
+<h1 data-number="2" id="lab"><span
+class="header-section-number">2</span> Lab</h1>
 <ul>
-<li>Clone code.</li>
+<li>Setup container.</li>
 </ul>
-<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">host$</span> git clone https://github.com/thachmpham/build.git</span></code></pre></div>
-<ul>
-<li>Build container.</li>
-</ul>
-<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">host$</span> cd build/openssl</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">host$</span> docker build <span class="at">--tag</span> openssl .</span></code></pre></div>
-<ul>
-<li>Create container.</li>
-</ul>
-<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">host$</span> docker create <span class="at">--name</span> h1 <span class="at">--hostname</span> h1 openssl</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">host$</span> docker start h1</span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">host$</span> git clone https://github.com/thachmpham/build.git</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">host$</span> cd build/openssl</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">host$</span> docker build <span class="at">--tag</span> openssl .</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">host$</span> docker create <span class="at">--name</span> h1 <span class="at">--hostname</span> h1 openssl</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">host$</span> docker start h1</span></code></pre></div>
 <ul>
 <li>Access container.</li>
 </ul>
-<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">host$</span> docker exec <span class="at">-it</span> h1 bash</span></code></pre></div>
-<h1 data-number="3" id="demo-ssl-echo"><span
-class="header-section-number">3</span> Demo: SSL Echo</h1>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">host$</span> docker exec <span class="at">-it</span> h1 bash</span></code></pre></div>
+<h1 data-number="3" id="build"><span
+class="header-section-number">3</span> Build</h1>
+<p>Build.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd openssl</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ./Configure</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> make</span></code></pre></div>
+<p>Install</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> make install</span></code></pre></div>
+<h1 data-number="4" id="test"><span
+class="header-section-number">4</span> Test</h1>
+<h2 data-number="4.1" id="ssl-echo"><span
+class="header-section-number">4.1</span> SSL Echo</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
 <ul>
 <li>Start server.</li>
 </ul>
 <div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">h1$</span> cd openssl/demos/sslecho</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">h1$</span> ./sslecho s</span></code></pre></div>
+</div><div class="column" style="width:50%;">
 <ul>
 <li>Start client.</li>
 </ul>
 <div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">h1$</span> ./sshecho c 127.0.0.1</span></code></pre></div>
+</div>
+</div>
 <footer class="footer text-muted">
    <div align="center">      
       <br>
