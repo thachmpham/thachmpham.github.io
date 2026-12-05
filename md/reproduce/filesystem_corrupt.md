@@ -7,29 +7,30 @@ subtitle: '(Reproduce & Troubleshoot Series)'
 # Overview
 When an inode becomes invalid, the filesystem is considered as corrupted. 
 
-Reproduce cases:
+Cases to investigate:
 
 - Create an orphaned file.
 - Create an invalid file mode.
 
 
 # Lab
-## Initial Setup
-- Setup lab: [**Alpine 1 Node**](/html/lab/alpine_1n.html).
-- Install packages.
+
+:::::::::::::: {.columns}
+::: {.column width=50%}
+
+Step 1: Setup lab [**Alpine 1 Node**](/html/lab/alpine_1n.html).
+
+Step 2: Install packages.
 ```sh
 vm$ apk add lsblk e2fsprogs-extra util-linux file
 ```
 
-
-## Create a Filesystem
-- Create a disk image.
+Step 3: Create a disk image.
 ```sh
 container$ qemu-img create -f qcow2 disk.qcow2 2G
 ```
 
-
-- Add the disk image to the VM.
+Step 4: Attach the disk to VM.
 ```sh
 # Switch from VM console to QEMU monitor:   Ctrl + A C
 
@@ -45,8 +46,10 @@ NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
 vda    253:0    0    2G  0 disk
 ```
 
+:::
+::: {.column width=50%}
 
-- Create a partition.
+Step 5: Create partitions.
 ```sh
 vm$ fdisk /dev/vda
 (fdisk) o   # create a new empty DOS partition table
@@ -66,38 +69,36 @@ vda    253:0    0    2G  0 disk
 └─vda1 253:1    0    1G  0 part
 ```
 
-
-- Make a filesystem.
+Step 6: Create filesystem.
 ```sh
 vm$ mkfs -t ext4 /dev/vda1
 vm$ fsck -fn /dev/vda1
 ```
 
-- Mount the filesystem.
+Step 7: Mount the filesystem.
 ```sh
 vm$ mkdir /mnt/vda1
 vm$ mount /dev/vda1 /mnt/vda1
 ```
 
+:::
+::::::::::::::
 
-# Orphaned Files
-## Reproduce
+
+# Orphaned File
 The inode link count is the number of filenames or hard links that point to the inode. An inode with a zero link count is known as an orphaned file. The fsck considers an orphaned file as a incomplete deletion error.
 
-
-- Create a test file.
+Step 1: Create a test file.
 ```sh
 vm$ echo 'Hello A' > /mnt/vda1/file_a
 ```
 
-
-- Unmount the filesystem.
+Step 2: Unmount the filesystem.
 ```sh
 vm$ umount /mnt/vda1
 ```
 
-
-- Check links count of the file.
+Step 3: Check links count of the file.
 ```sh
 vm$ debugfs -w /dev/vda1
 
@@ -110,8 +111,7 @@ Inode: 13   Type: regular    Mode:  0644   Flags: 0x80000
 Links: 1
 ```
 
-
-- Set link count to zero.
+Step 4: Set link count to zero.
 ```sh
 (debugfs) set_inode_field file_a links_count 0
 
@@ -120,8 +120,7 @@ Inode: 13   Type: regular    Mode:  0644   Flags: 0x80000
 Links: 0
 ```
 
-
-- Check fsck.
+Step 5: Check fsck.
 ```sh
 vm$ fsck -fn /dev/vda1
 Pass 2: Checking directory structure
@@ -129,8 +128,7 @@ Entry 'file_a' in / (2) has deleted/unused inode 13.  Clear? no
 /dev/vda1: WARNING: Filesystem still has errors
 ```
 
-
-- Mount and list files.
+Step 6: Mount and list files.
 ```sh
 vm$ mount /dev/vda1 /mnt/vda1
 
@@ -140,21 +138,18 @@ lost+found
 ```
 
 
-# Invalid-Mode Files
-## Reproduce
-- Create a test file.
+# Invalid-Mode File
+Step 1: Create a test file.
 ```sh
 vm$ echo 'Hello B' > /mnt/vda1
 ```
 
-
-- Unmount.
+Step 2: Unmount.
 ```sh
 vm$ umount /mnt/vda1
 ```
 
-
-- Check file mode.
+Step 3: Check file mode.
 ```sh
 vm$ debugfs -w /dev/vda1
 
@@ -166,8 +161,7 @@ vm$ debugfs -w /dev/vda1
 #     10: file type, 0: special permission, 644: owner,group,other permissions
 ```
 
-
-- Set an invalid file mode.
+Step 4: Set an invalid file mode.
 ```sh
 # new mode: 020644 (oct) = 8612 (dec)
 #           02: character device, 0: special permission, 644: owner,group,other permissions
@@ -178,8 +172,7 @@ vm$ debugfs -w /dev/vda1
      14        020644              (1)             0      0        8       18-Sep-2026 15:08   file_b
 ```
 
-
-- Check fsck.
+Step 5: Check fsck.
 ```sh
 vm$ fsck -fn /dev/vda1
 Pass 2: Checking directory structure
@@ -187,7 +180,7 @@ Inode 14 (/file_b) is an illegal character device.
 /dev/vda1: WARNING: Filesystem still has errors
 ```
 
-- Mount and list files.
+Step 6: Mount and list files.
 ```sh
 vm$ mount /dev/vda1 /mnt/vda1/
 vm$ ls -lh /mnt/vda1

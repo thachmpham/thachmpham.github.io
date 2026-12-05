@@ -52,7 +52,7 @@ title: "A Developer Diary"
 
 * * * * *
 
-- [Injecting Disk Error](/html/fault_injection/disk_eio.html).
+- [Injecting I/O Disk Error](/html/fault_injection/disk_eio.html).
 
 
 <br>

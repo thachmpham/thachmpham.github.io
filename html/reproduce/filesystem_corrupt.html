@@ -115,25 +115,11 @@
 <li><a href="#overview" id="toc-overview"><span
 class="toc-section-number">1</span> Overview</a></li>
 <li><a href="#lab" id="toc-lab"><span
-class="toc-section-number">2</span> Lab</a>
-<ul>
-<li><a href="#initial-setup" id="toc-initial-setup"><span
-class="toc-section-number">2.1</span> Initial Setup</a></li>
-<li><a href="#create-a-filesystem" id="toc-create-a-filesystem"><span
-class="toc-section-number">2.2</span> Create a Filesystem</a></li>
-</ul></li>
-<li><a href="#orphaned-files" id="toc-orphaned-files"><span
-class="toc-section-number">3</span> Orphaned Files</a>
-<ul>
-<li><a href="#reproduce" id="toc-reproduce"><span
-class="toc-section-number">3.1</span> Reproduce</a></li>
-</ul></li>
-<li><a href="#invalid-mode-files" id="toc-invalid-mode-files"><span
-class="toc-section-number">4</span> Invalid-Mode Files</a>
-<ul>
-<li><a href="#reproduce-1" id="toc-reproduce-1"><span
-class="toc-section-number">4.1</span> Reproduce</a></li>
-</ul></li>
+class="toc-section-number">2</span> Lab</a></li>
+<li><a href="#orphaned-file" id="toc-orphaned-file"><span
+class="toc-section-number">3</span> Orphaned File</a></li>
+<li><a href="#invalid-mode-file" id="toc-invalid-mode-file"><span
+class="toc-section-number">4</span> Invalid-Mode File</a></li>
 <li><a href="#references" id="toc-references"><span
 class="toc-section-number">5</span> References</a></li>
 </ul>
@@ -142,30 +128,22 @@ class="toc-section-number">5</span> References</a></li>
 class="header-section-number">1</span> Overview</h1>
 <p>When an inode becomes invalid, the filesystem is considered as
 corrupted.</p>
-<p>Reproduce cases:</p>
+<p>Cases to investigate:</p>
 <ul>
 <li>Create an orphaned file.</li>
 <li>Create an invalid file mode.</li>
 </ul>
 <h1 data-number="2" id="lab"><span
 class="header-section-number">2</span> Lab</h1>
-<h2 data-number="2.1" id="initial-setup"><span
-class="header-section-number">2.1</span> Initial Setup</h2>
-<ul>
-<li>Setup lab: <a href="/html/lab/alpine_1n.html"><strong>Alpine 1
-Node</strong></a>.</li>
-<li>Install packages.</li>
-</ul>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p>Step 1: Setup lab <a href="/html/lab/alpine_1n.html"><strong>Alpine 1
+Node</strong></a>.</p>
+<p>Step 2: Install packages.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> apk add lsblk e2fsprogs-extra util-linux file</span></code></pre></div>
-<h2 data-number="2.2" id="create-a-filesystem"><span
-class="header-section-number">2.2</span> Create a Filesystem</h2>
-<ul>
-<li>Create a disk image.</li>
-</ul>
+<p>Step 3: Create a disk image.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">container$</span> qemu-img create <span class="at">-f</span> qcow2 disk.qcow2 2G</span></code></pre></div>
-<ul>
-<li>Add the disk image to the VM.</li>
-</ul>
+<p>Step 4: Attach the disk to VM.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Switch from VM console to QEMU monitor:   Ctrl + A C</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Plug disk to VM</span></span>
@@ -178,9 +156,8 @@ class="header-section-number">2.2</span> Create a Filesystem</h2>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> lsblk</span>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="ex">NAME</span>   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS</span>
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="ex">vda</span>    253:0    0    2G  0 disk</span></code></pre></div>
-<ul>
-<li>Create a partition.</li>
-</ul>
+</div><div class="column" style="width:50%;">
+<p>Step 5: Create partitions.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> fdisk /dev/vda</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="ex">fdisk</span><span class="kw">)</span> <span class="ex">o</span>   <span class="co"># create a new empty DOS partition table</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="ex">fdisk</span><span class="kw">)</span> <span class="fu">w</span>   <span class="co"># write changes</span></span>
@@ -197,35 +174,25 @@ class="header-section-number">2.2</span> Create a Filesystem</h2>
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="ex">NAME</span>   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS</span>
 <span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="ex">vda</span>    253:0    0    2G  0 disk</span>
 <span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="ex">└─vda1</span> 253:1    0    1G  0 part</span></code></pre></div>
-<ul>
-<li>Make a filesystem.</li>
-</ul>
+<p>Step 6: Create filesystem.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> mkfs <span class="at">-t</span> ext4 /dev/vda1</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> fsck <span class="at">-fn</span> /dev/vda1</span></code></pre></div>
-<ul>
-<li>Mount the filesystem.</li>
-</ul>
+<p>Step 7: Mount the filesystem.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> mkdir /mnt/vda1</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> mount /dev/vda1 /mnt/vda1</span></code></pre></div>
-<h1 data-number="3" id="orphaned-files"><span
-class="header-section-number">3</span> Orphaned Files</h1>
-<h2 data-number="3.1" id="reproduce"><span
-class="header-section-number">3.1</span> Reproduce</h2>
+</div>
+</div>
+<h1 data-number="3" id="orphaned-file"><span
+class="header-section-number">3</span> Orphaned File</h1>
 <p>The inode link count is the number of filenames or hard links that
 point to the inode. An inode with a zero link count is known as an
 orphaned file. The fsck considers an orphaned file as a incomplete
 deletion error.</p>
-<ul>
-<li>Create a test file.</li>
-</ul>
+<p>Step 1: Create a test file.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> echo <span class="st">&#39;Hello A&#39;</span> <span class="op">&gt;</span> /mnt/vda1/file_a</span></code></pre></div>
-<ul>
-<li>Unmount the filesystem.</li>
-</ul>
+<p>Step 2: Unmount the filesystem.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> umount /mnt/vda1</span></code></pre></div>
-<ul>
-<li>Check links count of the file.</li>
-</ul>
+<p>Step 3: Check links count of the file.</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> debugfs <span class="at">-w</span> /dev/vda1</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="ex">debugfs</span><span class="kw">)</span> <span class="fu">ls</span> <span class="at">-l</span></span>
@@ -235,49 +202,35 @@ deletion error.</p>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="ex">debugfs</span><span class="kw">)</span> <span class="ex">show_inode_info</span> file_a</span>
 <span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="ex">Inode:</span> 13   Type: regular    Mode:  0644   Flags: 0x80000</span>
 <span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="ex">Links:</span> 1</span></code></pre></div>
-<ul>
-<li>Set link count to zero.</li>
-</ul>
+<p>Step 4: Set link count to zero.</p>
 <div class="sourceCode" id="cb10"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="ex">debugfs</span><span class="kw">)</span> <span class="ex">set_inode_field</span> file_a links_count 0</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="ex">debugfs</span><span class="kw">)</span> <span class="ex">show_inode_info</span> file_a</span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="ex">Inode:</span> 13   Type: regular    Mode:  0644   Flags: 0x80000</span>
 <span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="ex">Links:</span> 0</span></code></pre></div>
-<ul>
-<li>Check fsck.</li>
-</ul>
+<p>Step 5: Check fsck.</p>
 <div class="sourceCode" id="cb11"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> fsck <span class="at">-fn</span> /dev/vda1</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Pass</span> 2: Checking directory structure</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="ex">Entry</span> <span class="st">&#39;file_a&#39;</span> in / <span class="er">(</span><span class="ex">2</span><span class="kw">)</span> <span class="ex">has</span> deleted/unused inode 13.  Clear<span class="pp">?</span> no</span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="ex">/dev/vda1:</span> WARNING: Filesystem still has errors</span></code></pre></div>
-<ul>
-<li>Mount and list files.</li>
-</ul>
+<p>Step 6: Mount and list files.</p>
 <div class="sourceCode" id="cb12"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> mount /dev/vda1 /mnt/vda1</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> ls /mnt/vda1/</span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ls:</span> /mnt/vda1/file_a: Data consistency error</span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="ex">lost+found</span></span></code></pre></div>
-<h1 data-number="4" id="invalid-mode-files"><span
-class="header-section-number">4</span> Invalid-Mode Files</h1>
-<h2 data-number="4.1" id="reproduce-1"><span
-class="header-section-number">4.1</span> Reproduce</h2>
-<ul>
-<li>Create a test file.</li>
-</ul>
+<h1 data-number="4" id="invalid-mode-file"><span
+class="header-section-number">4</span> Invalid-Mode File</h1>
+<p>Step 1: Create a test file.</p>
 <div class="sourceCode" id="cb13"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> echo <span class="st">&#39;Hello B&#39;</span> <span class="op">&gt;</span> /mnt/vda1</span></code></pre></div>
-<ul>
-<li>Unmount.</li>
-</ul>
+<p>Step 2: Unmount.</p>
 <div class="sourceCode" id="cb14"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> umount /mnt/vda1</span></code></pre></div>
-<ul>
-<li>Check file mode.</li>
-</ul>
+<p>Step 3: Check file mode.</p>
 <div class="sourceCode" id="cb15"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> debugfs <span class="at">-w</span> /dev/vda1</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -287,9 +240,7 @@ class="sourceCode sh"><code class="sourceCode bash"><span id="cb15-1"><a href="#
 <span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co"># filetype &amp; mode: 100644 (octal)</span></span>
 <span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="co">#     10: file type, 0: special permission, 644: owner,group,other permissions</span></span></code></pre></div>
-<ul>
-<li>Set an invalid file mode.</li>
-</ul>
+<p>Step 4: Set an invalid file mode.</p>
 <div class="sourceCode" id="cb16"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># new mode: 020644 (oct) = 8612 (dec)</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">#           02: character device, 0: special permission, 644: owner,group,other permissions</span></span>
@@ -298,17 +249,13 @@ class="sourceCode sh"><code class="sourceCode bash"><span id="cb16-1"><a href="#
 <span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="ex">debugfs</span><span class="kw">)</span> <span class="fu">ls</span> <span class="at">-l</span></span>
 <span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="co">#    inode     filetype &amp; mode     link_count      uid    gid      size    last modification   name</span></span>
 <span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>     <span class="ex">14</span>        020644              <span class="er">(</span><span class="ex">1</span><span class="kw">)</span>             <span class="ex">0</span>      0        8       18-Sep-2026 15:08   file_b</span></code></pre></div>
-<ul>
-<li>Check fsck.</li>
-</ul>
+<p>Step 5: Check fsck.</p>
 <div class="sourceCode" id="cb17"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> fsck <span class="at">-fn</span> /dev/vda1</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Pass</span> 2: Checking directory structure</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="ex">Inode</span> 14 <span class="er">(</span><span class="ex">/file_b</span><span class="kw">)</span> <span class="ex">is</span> an illegal character device.</span>
 <span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="ex">/dev/vda1:</span> WARNING: Filesystem still has errors</span></code></pre></div>
-<ul>
-<li>Mount and list files.</li>
-</ul>
+<p>Step 6: Mount and list files.</p>
 <div class="sourceCode" id="cb18"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> mount /dev/vda1 /mnt/vda1/</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> ls <span class="at">-lh</span> /mnt/vda1</span>
