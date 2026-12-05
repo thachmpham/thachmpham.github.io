@@ -118,13 +118,12 @@ class="toc-section-number">1</span> Overview</a></li>
 class="toc-section-number">2</span> Lab</a></li>
 <li><a href="#inject-io-errors" id="toc-inject-io-errors"><span
 class="toc-section-number">3</span> Inject IO Errors</a></li>
-<li><a href="#io-error-on-block-operations"
-id="toc-io-error-on-block-operations"><span
-class="toc-section-number">4</span> IO Error on Block
-Operations</a></li>
-<li><a href="#io-error-on-file-operations"
-id="toc-io-error-on-file-operations"><span
-class="toc-section-number">5</span> IO Error on File Operations</a></li>
+<li><a href="#error-on-block-operations"
+id="toc-error-on-block-operations"><span
+class="toc-section-number">4</span> Error on Block Operations</a></li>
+<li><a href="#error-on-file-operations"
+id="toc-error-on-file-operations"><span
+class="toc-section-number">5</span> Error on File Operations</a></li>
 <li><a href="#references" id="toc-references"><span
 class="toc-section-number">6</span> References</a></li>
 </ul>
@@ -262,8 +261,8 @@ sector 3145728, size of 1048576 sectors.</p>
 <span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="ex">dm0:</span> 3145728 1048576 error</span></code></pre></div>
 </div>
 </div>
-<h1 data-number="4" id="io-error-on-block-operations"><span
-class="header-section-number">4</span> IO Error on Block Operations</h1>
+<h1 data-number="4" id="error-on-block-operations"><span
+class="header-section-number">4</span> Error on Block Operations</h1>
 <p>Step 1: Read from the error area with dd.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> dd if=/dev/dm-0 of=/dev/null bs=512 count=1 skip=3145728</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">dd:</span> /dev/dm-0: I/O error</span>
@@ -278,8 +277,8 @@ injection.</p>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> dmsetup table dm0</span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="ex">0</span> 4194304 linear 7:0 0</span></code></pre></div>
-<h1 data-number="5" id="io-error-on-file-operations"><span
-class="header-section-number">5</span> IO Error on File Operations</h1>
+<h1 data-number="5" id="error-on-file-operations"><span
+class="header-section-number">5</span> Error on File Operations</h1>
 <div class="columns">
 <div class="column" style="width:50%;">
 <p>Step 1: Make filesystem and mount.</p>

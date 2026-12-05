@@ -140,7 +140,7 @@ dm0: 3145728 1048576 error
 ::::::::::::::
 
 
-# IO Error on Block Operations
+# Error on Block Operations
 Step 1: Read from the error area with dd.
 ```sh
 vm$ dd if=/dev/dm-0 of=/dev/null bs=512 count=1 skip=3145728
@@ -161,7 +161,7 @@ vm$ dmsetup table dm0
 ```
 
 
-# IO Error on File Operations
+# Error on File Operations
 
 :::::::::::::: {.columns}
 ::: {.column width=50%}
