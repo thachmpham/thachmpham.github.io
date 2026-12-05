@@ -114,22 +114,22 @@
 <ul>
 <li><a href="#overview" id="toc-overview"><span
 class="toc-section-number">1</span> Overview</a></li>
-<li><a href="#setup-lab" id="toc-setup-lab"><span
-class="toc-section-number">2</span> Setup Lab</a></li>
+<li><a href="#lab" id="toc-lab"><span
+class="toc-section-number">2</span> Lab</a></li>
 <li><a href="#reproduce" id="toc-reproduce"><span
 class="toc-section-number">3</span> Reproduce</a></li>
-<li><a href="#trick" id="toc-trick"><span
-class="toc-section-number">4</span> Trick</a>
+<li><a href="#troubleshoot" id="toc-troubleshoot"><span
+class="toc-section-number">4</span> Troubleshoot</a>
 <ul>
-<li><a href="#rpmrebuild" id="toc-rpmrebuild"><span
-class="toc-section-number">4.1</span> RpmRebuild</a></li>
-<li><a href="#nodeps" id="toc-nodeps"><span
-class="toc-section-number">4.2</span> Nodeps</a></li>
+<li><a href="#using-rpmrebuild" id="toc-using-rpmrebuild"><span
+class="toc-section-number">4.1</span> Using RpmRebuild</a></li>
+<li><a href="#option-nodeps" id="toc-option-nodeps"><span
+class="toc-section-number">4.2</span> Option –nodeps</a></li>
+<li><a href="#install-dependencies" id="toc-install-dependencies"><span
+class="toc-section-number">4.3</span> Install Dependencies</a></li>
 </ul></li>
-<li><a href="#solution" id="toc-solution"><span
-class="toc-section-number">5</span> Solution</a></li>
 <li><a href="#references" id="toc-references"><span
-class="toc-section-number">6</span> References</a></li>
+class="toc-section-number">5</span> References</a></li>
 </ul>
 </nav>
 <h1 data-number="1" id="overview"><span
@@ -139,8 +139,8 @@ requires another rpm which is not installed in the system.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rpm <span class="at">--install</span> /root/rpmbuild/RPMS/aarch64/banner-1.3.6-1.fc44.aarch64.rpm</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">error:</span> Failed dependencies:</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>        <span class="ex">tree</span> is needed by banner-1.3.6-1.fc44.aarch64</span></code></pre></div>
-<h1 data-number="2" id="setup-lab"><span
-class="header-section-number">2</span> Setup Lab</h1>
+<h1 data-number="2" id="lab"><span
+class="header-section-number">2</span> Lab</h1>
 <ul>
 <li>Setup lab <a href="/html/build/srpm_banner.html">Fedora SRPM:
 Banner</a>.</li>
@@ -187,10 +187,10 @@ class="header-section-number">3</span> Reproduce</h1>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>        <span class="ex">tree</span> is needed by banner-1.3.6-1.fc44.aarch64</span></code></pre></div>
 </div>
 </div>
-<h1 data-number="4" id="trick"><span
-class="header-section-number">4</span> Trick</h1>
-<h2 data-number="4.1" id="rpmrebuild"><span
-class="header-section-number">4.1</span> RpmRebuild</h2>
+<h1 data-number="4" id="troubleshoot"><span
+class="header-section-number">4</span> Troubleshoot</h1>
+<h2 data-number="4.1" id="using-rpmrebuild"><span
+class="header-section-number">4.1</span> Using RpmRebuild</h2>
 <p>In case we don’t have the source to rebuild the banner rpm, we can
 modify the final rpm using rpmrebuild, remove the failed
 dependencies.</p>
@@ -222,19 +222,19 @@ class="sourceCode sh"><code class="sourceCode bash"><span id="cb10-1"><a href="#
 with the installation.</p>
 </div>
 </div>
-<h2 data-number="4.2" id="nodeps"><span
-class="header-section-number">4.2</span> Nodeps</h2>
+<h2 data-number="4.2" id="option-nodeps"><span
+class="header-section-number">4.2</span> Option –nodeps</h2>
 <p>Install the rpm with option –nodeps, do not verify package
 dependencies.</p>
 <div class="sourceCode" id="cb11"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cont$</span> rpm <span class="at">--install</span> <span class="at">--nodeps</span> /root/rpmbuild/RPMS/aarch64/banner-1.3.6-1.fc44.aarch64.rpm</span></code></pre></div>
-<h1 data-number="5" id="solution"><span
-class="header-section-number">5</span> Solution</h1>
+<h2 data-number="4.3" id="install-dependencies"><span
+class="header-section-number">4.3</span> Install Dependencies</h2>
 <p>Install tree rpm which is required by banner rpm.</p>
 <div class="sourceCode" id="cb12"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cont$</span> dnf install tree</span></code></pre></div>
-<h1 data-number="6" id="references"><span
-class="header-section-number">6</span> References</h1>
+<h1 data-number="5" id="references"><span
+class="header-section-number">5</span> References</h1>
 <ul>
 <li><a href="https://rpm.org/docs/4.20.x/manual/spec.html">RPM Spec
 Format</a>.</li>

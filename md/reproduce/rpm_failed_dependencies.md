@@ -13,7 +13,7 @@ error: Failed dependencies:
 ```
 
 
-# Setup Lab
+# Lab
 - Setup lab [Fedora SRPM: Banner](/html/build/srpm_banner.html).
 
 
@@ -79,12 +79,10 @@ error: Failed dependencies:
 ::::::::::::::
 
 
-# Trick
-## RpmRebuild
+# Troubleshoot
+## Using RpmRebuild
 In case we don't have the source to rebuild the banner rpm, we can modify the
 final rpm using rpmrebuild, remove the failed dependencies.
-
-
 
 :::::::::::::: {.columns}
 ::: {.column width=50%}
@@ -130,13 +128,13 @@ The banner rpm does not require tree rpm anymore, so we can proceed with the ins
 ::::::::::::::
 
 
-## Nodeps
+## Option --nodeps
 Install the rpm with option --nodeps, do not verify package dependencies.
 ```sh
 cont$ rpm --install --nodeps /root/rpmbuild/RPMS/aarch64/banner-1.3.6-1.fc44.aarch64.rpm
 ```
 
-# Solution
+## Install Dependencies
 Install tree rpm which is required by banner rpm.
 ```sh
 cont$ dnf install tree
