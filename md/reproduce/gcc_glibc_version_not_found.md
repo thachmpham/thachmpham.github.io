@@ -12,7 +12,7 @@ libc.so.6: version 'GLIBC_X.XX' not found
 ```
 
 
-# Setup Lab
+# Lab
 Find gcc and fedora version mapping at [koji.fedoraproject.org](https://koji.fedoraproject.org):
 
 - [gcc-10.3.1-1.fc33.aarch64.rpm](https://koji.fedoraproject.org/koji/search?terms=%5Egcc-10.*&type=rpm&match=regexp): Fedora 33, GCC 10.
