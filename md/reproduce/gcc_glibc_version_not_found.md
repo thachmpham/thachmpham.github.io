@@ -5,8 +5,7 @@ subtitle: '(Reproduce & Troubleshoot Series)'
 
 
 # Overview
-Build a binary on a machine, run it on another machine. It is the classic recipe for the libc version mismatch issue.
-In this blog, we will reproduce the issue by buiding a binary on fedora 44, and running it on fedora 33.
+Build a binary on a machine, run it on another machine; it is the classic recipe for the libc version mismatch issue. In this post, we will reproduce the issue by buiding a binary on fedora 44, and running it on fedora 33.
 
 ```sh
 libc.so.6: version 'GLIBC_X.XX' not found
