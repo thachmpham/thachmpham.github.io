@@ -75,8 +75,8 @@ title: "A Developer Diary"
 
 **Adminstration**
 
-- [RPM: Failed Dependencies Error](/html/reproduce/rpm_failed_dependencies.html).
-
+- [RPM Failed Dependencies](/html/reproduce/rpm_failed_dependencies.html).
+- [Permission Denied](/html/reproduce/permission_denied.html).
 
 **Multithreading**
 

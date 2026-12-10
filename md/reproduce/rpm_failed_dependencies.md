@@ -1,5 +1,5 @@
 ---
-title: 'RPM: Failed Dependencies Error'
+title: 'RPM Failed Dependencies'
 subtitle: '(Reproduce & Troubleshoot Series)'
 ---
 
