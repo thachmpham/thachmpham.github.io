@@ -1,5 +1,5 @@
 ---
-title: 'Reverse the C/C++ Stack Frame'
+title: 'C/C++: Reverse the Stack Frame'
 subtitle: '(Debug Series)'
 ---
 

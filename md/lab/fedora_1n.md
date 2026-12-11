@@ -85,7 +85,11 @@ cont$ ./create_vm.sh
 
 - Step 2: Reboot.
 ```sh
-vm$ reboot
+vm$ poweroff
+```
+
+```sh
+cont$ ./start_vm.sh
 ```
 
 :::
