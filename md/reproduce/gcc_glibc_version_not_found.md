@@ -1,5 +1,5 @@
 ---
-title: 'GCC libc.so.6 Version GLIBC_X.XX Not Found'
+title: 'GCC: GLIBC Version Not Found'
 subtitle: '(Reproduce & Troubleshoot Series)'
 ---
 

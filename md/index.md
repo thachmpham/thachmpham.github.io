@@ -22,8 +22,7 @@ title: "A Developer Diary"
 **Docker**
 
 - [Iproute: 2 Nodes + 1 Router](/html/lab/iproute_2n1r.html).
-- [Using OpenSSL](/html/lab/openssl.html).
-
+- [Use OpenSSL](/html/lab/openssl.html).
 
 <br>
 
@@ -32,8 +31,8 @@ title: "A Developer Diary"
 
 * * * * *
 
-- [Building Banner from SRPM](/html/build/srpm_banner.html).
-- [Building OpenSSL](/html/build/openssl.html).
+- [Build Banner from SRPM](/html/build/srpm_banner.html).
+- [Build OpenSSL](/html/build/openssl.html).
 
 <br>
 
@@ -44,6 +43,7 @@ title: "A Developer Diary"
 
 - [C/C++: Reverse the Stack Frame](/html/debug/reverse_stack.html).
 - [Bash: Redirect Output to File](/html/debug/bash_output_redirect.html).
+- [Audit: Watch Files & Directories](/html/debug/audit_watch_file.html).
 
 :::
 ::: {.column width=60%}
@@ -53,10 +53,10 @@ title: "A Developer Diary"
 
 * * * * *
 
-- [Injecting I/O Disk Error](/html/fault_injection/disk_eio.html).
-
+- [Inject I/O Disk Error](/html/fault_injection/disk_eio.html).
 
 <br>
+
 
 ## Reproduce & Troubleshoot
 
@@ -64,29 +64,26 @@ title: "A Developer Diary"
 
 **Boot**
 
-- [Systemd Unit Hang During Boot](/html/reproduce/systemd_unit_hang_during_boot.html).
-
+- [Systemd: Service Hang During Boot](/html/reproduce/systemd_unit_hang_during_boot.html).
 
 **File System**
 
 - [Corrupted Filesystems](/html/reproduce/filesystem_corrupt.html).
-- [NFS Stale File Handle](/html/reproduce/nfs_stale_file_handle.html).
-- [NFS Server Not Responding](/html/reproduce/nfs_server_not_responding.html).
-
+- [NFS: Stale File Handle](/html/reproduce/nfs_stale_file_handle.html).
+- [NFS: Server Not Responding](/html/reproduce/nfs_server_not_responding.html).
 
 **Adminstration**
 
-- [RPM Failed Dependencies](/html/reproduce/rpm_failed_dependencies.html).
+- [RPM: Failed Dependencies](/html/reproduce/rpm_failed_dependencies.html).
 - [Permission Denied](/html/reproduce/permission_denied.html).
 
 **Multithreading**
 
-- [C/C++ pthread Deadlock](/html/reproduce/pthread_deadlock.html).
-
+- [C/C++: pthread Deadlock](/html/reproduce/pthread_deadlock.html).
 
 **Compile**
 
-- [GCC libc.so.6 Version GLIBC_X.XX Not Found](/html/reproduce/gcc_glibc_version_not_found.html).
+- [GCC: GLIBC Version Not Found](/html/reproduce/gcc_glibc_version_not_found.html).
 
 :::
 ::::::::::::::
