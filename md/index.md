@@ -41,7 +41,7 @@ title: "A Developer Diary"
 
 * * * * *
 
-- [C/C++: Reverse the Stack Frame](/html/debug/reverse_stack.html).
+- [C/C++: Reverse Stack Frame](/html/debug/reverse_stack.html).
 - [Bash: Redirect Output to File](/html/debug/bash_output_redirect.html).
 - [Audit: Watch Files & Directories](/html/debug/audit_watch_file.html).
 
