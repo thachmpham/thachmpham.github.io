@@ -84,6 +84,7 @@ title: "A Developer Diary"
 **Compile**
 
 - [GCC: GLIBC Version Not Found](/html/reproduce/gcc_glibc_version_not_found.html).
+- [SIGSEGV: Segmentation Fault](html/reproduce/segmentation_fault.html)
 
 :::
 ::::::::::::::
