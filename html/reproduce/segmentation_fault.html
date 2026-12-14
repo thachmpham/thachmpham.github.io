@@ -168,15 +168,15 @@ class="header-section-number">3.1</span> Reproduce</h2>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">.globl</span> _start</span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="ex">_start:</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="ex">mov</span> <span class="va">$4</span>, %rdi</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="ex">mov</span> <span class="er">(</span><span class="ex">%rdi</span><span class="kw">)</span><span class="ex">,</span> %eax</span></code></pre></div>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="ex">mov</span> <span class="va">$4</span>, %edi</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="ex">mov</span> <span class="er">(</span><span class="ex">%edi</span><span class="kw">)</span><span class="ex">,</span> %eax</span></code></pre></div>
 </div><div class="column" style="width:50%;">
 <p>Step 2: Build.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> as <span class="at">--32</span> demo.s <span class="at">-o</span> demo.o</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ld <span class="at">-m</span> elf_i386 demo.o <span class="at">-o</span> demo</span></code></pre></div>
 <p>Step 3: Run.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ./demo</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Segmentation</span> fault         <span class="er">(</span><span class="ex">core</span> dumped<span class="kw">)</span> <span class="ex">./demo</span></span></code></pre></div>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Segmentation</span> fault</span></code></pre></div>
 </div>
 </div>
 <h2 data-number="3.2" id="troubleshoot"><span
@@ -188,35 +188,35 @@ class="header-section-number">3.2</span> Troubleshoot</h2>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">gdb</span><span class="kw">)</span> <span class="ex">run</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">Program</span> received signal SIGSEGV, Segmentation fault.</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="ex">0x080480b9</span> in _start <span class="er">(</span><span class="kw">)</span></span></code></pre></div>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="ex">0x08049005</span> in _start <span class="er">(</span><span class="kw">)</span></span></code></pre></div>
 <p>Step 2: Disassemble.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">gdb</span><span class="kw">)</span> <span class="ex">disassemble</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Dump</span> of assembler code for function _start:</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>   <span class="ex">0x080480b4</span> <span class="op">&lt;</span>+0<span class="op">&gt;</span>:     mov    <span class="va">$0</span>x4,%edi</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ex">=</span><span class="op">&gt;</span> 0x080480b9 <span class="op">&lt;</span>+5<span class="op">&gt;</span>:     mov    <span class="er">(</span><span class="ex">%edi</span><span class="kw">)</span><span class="ex">,%eax</span></span></code></pre></div>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>   <span class="ex">0x08049000</span> <span class="op">&lt;</span>+0<span class="op">&gt;</span>:     mov    <span class="va">$0</span>x4,%edi</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ex">=</span><span class="op">&gt;</span> 0x08049005 <span class="op">&lt;</span>+5<span class="op">&gt;</span>:     mov    <span class="er">(</span><span class="ex">%edi</span><span class="kw">)</span><span class="ex">,%eax</span></span></code></pre></div>
 <p>Step 3: Registers.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="fu">gdb</span><span class="kw">)</span> <span class="ex">info</span> registers</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">eax</span>            0x0                 0</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ebx</span>            0x0                 0</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">esp</span>            0xffffd350          0xffffd350</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">ebp</span>            0x0                 0x0</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">edi</span>            0x4                 4</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="ex">eip</span>            0x80480b9           0x80480b9 <span class="op">&lt;</span>_start+5<span class="op">&gt;</span></span></code></pre></div>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ecx</span>            0x0                 0</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">edx</span>            0x0                 0</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">ebx</span>            0x0                 0</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">esp</span>            0xffffdd60          0xffffdd60</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="ex">edi</span>            0x4                 4</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="ex">eip</span>            0x8049005           0x8049005 <span class="op">&lt;</span>_start+5<span class="op">&gt;</span></span></code></pre></div>
 </div><div class="column" style="width:50%;">
 <p>Step 4: Memory map.</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> info proc mappings</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Start</span> Addr End Addr   Size       Offset     Perms File</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">0x08048000</span> 0x0804a000 0x2000     0x0        r-xp  /root/demo</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">0xf7ff5000</span> 0xf7ff9000 0x4000     0x0        r--p  <span class="pp">[</span><span class="ss">vvar</span><span class="pp">]</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="ex">0xf7ff9000</span> 0xf7ffb000 0x2000     0x0        r--p  <span class="pp">[</span><span class="ss">vvar_vclock</span><span class="pp">]</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="ex">0xf7ffb000</span> 0xf7ffe000 0x3000     0x0        r-xp  <span class="pp">[</span><span class="ss">vdso</span><span class="pp">]</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="ex">0xfffdd000</span> 0xffffe000 0x21000    0x0        rwxp  <span class="pp">[</span><span class="ss">stack</span><span class="pp">]</span></span></code></pre></div>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">0x08048000</span> 0x0804a000 0x2000     0x0        r-xp  /root/demo </span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">0xf7ff6000</span> 0xf7ffa000 0x4000     0x0        r--p  <span class="pp">[</span><span class="ss">vvar</span><span class="pp">]</span> </span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">0xf7ffa000</span> 0xf7ffc000 0x2000     0x0        r--p  <span class="pp">[</span><span class="ss">vvar_vclock</span><span class="pp">]</span> </span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="ex">0xf7ffc000</span> 0xf7ffe000 0x2000     0x0        r-xp  <span class="pp">[</span><span class="ss">vdso</span><span class="pp">]</span> </span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="ex">0xfffdd000</span> 0xffffe000 0x21000    0x0        rwxp  <span class="pp">[</span><span class="ss">stack</span><span class="pp">]</span></span></code></pre></div>
 <p>Analysis:</p>
 <ul>
 <li>Register edi stores 0x4.</li>
 <li>Through memory map, we know 0x4 is out of process address space
 (inaccessible).</li>
-<li>Instruction 0x080480b9 reads value from 0x4 in edi to copy into eax.
+<li>Instruction 0x08049005 reads value from 0x4 in edi to copy into eax.
 The program crashes when trying to read the inaccessible address,
 0x4.</li>
 </ul>

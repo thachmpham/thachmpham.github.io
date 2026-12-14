@@ -54,8 +54,8 @@ Step 1: File demo.s
 .globl _start
 
 _start:
-    mov $4, %rdi
-    mov (%rdi), %eax
+    mov $4, %edi
+    mov (%edi), %eax
 ```
 
 :::
@@ -70,7 +70,7 @@ $ ld -m elf_i386 demo.o -o demo
 Step 3: Run.
 ```sh
 $ ./demo
-Segmentation fault         (core dumped) ./demo
+Segmentation fault
 ```
 
 :::
@@ -88,26 +88,27 @@ $ gdb demo
 
 (gdb) run
 Program received signal SIGSEGV, Segmentation fault.
-0x080480b9 in _start ()
+0x08049005 in _start ()
 ```
 
 Step 2: Disassemble.
 ```sh
 (gdb) disassemble
 Dump of assembler code for function _start:
-   0x080480b4 <+0>:     mov    $0x4,%edi
-=> 0x080480b9 <+5>:     mov    (%edi),%eax
+   0x08049000 <+0>:     mov    $0x4,%edi
+=> 0x08049005 <+5>:     mov    (%edi),%eax
 ```
 
 Step 3: Registers.
 ```sh
 (gdb) info registers
 eax            0x0                 0
+ecx            0x0                 0
+edx            0x0                 0
 ebx            0x0                 0
-esp            0xffffd350          0xffffd350
-ebp            0x0                 0x0
+esp            0xffffdd60          0xffffdd60
 edi            0x4                 4
-eip            0x80480b9           0x80480b9 <_start+5>
+eip            0x8049005           0x8049005 <_start+5>
 ```
 
 :::
@@ -116,11 +117,10 @@ eip            0x80480b9           0x80480b9 <_start+5>
 Step 4: Memory map.
 ```sh
 $ info proc mappings
-Start Addr End Addr   Size       Offset     Perms File
-0x08048000 0x0804a000 0x2000     0x0        r-xp  /root/demo
-0xf7ff5000 0xf7ff9000 0x4000     0x0        r--p  [vvar]
-0xf7ff9000 0xf7ffb000 0x2000     0x0        r--p  [vvar_vclock]
-0xf7ffb000 0xf7ffe000 0x3000     0x0        r-xp  [vdso]
+0x08048000 0x0804a000 0x2000     0x0        r-xp  /root/demo 
+0xf7ff6000 0xf7ffa000 0x4000     0x0        r--p  [vvar] 
+0xf7ffa000 0xf7ffc000 0x2000     0x0        r--p  [vvar_vclock] 
+0xf7ffc000 0xf7ffe000 0x2000     0x0        r-xp  [vdso] 
 0xfffdd000 0xffffe000 0x21000    0x0        rwxp  [stack]
 ```
 
@@ -129,7 +129,7 @@ Analysis:
 
 - Register edi stores 0x4.
 - Through memory map, we know 0x4 is out of process address space (inaccessible).
-- Instruction 0x080480b9 reads value from 0x4 in edi to copy into eax. The program crashes when trying to read the inaccessible address, 0x4.
+- Instruction 0x08049005 reads value from 0x4 in edi to copy into eax. The program crashes when trying to read the inaccessible address, 0x4.
 
 :::
 ::::::::::::::
