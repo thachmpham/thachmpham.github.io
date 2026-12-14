@@ -193,19 +193,19 @@ class="header-section-number">3.2</span> Troubleshoot</h2>
 </div><div class="column" style="width:50%;">
 <p>Step 4: Memory map.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> info proc mappings</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Start</span> Addr End Addr   Size       Offset     Perms File </span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">0x08048000</span> 0x0804a000 0x2000     0x0        r-xp  /root/demo </span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">0xf7ff5000</span> 0xf7ff9000 0x4000     0x0        r--p  <span class="pp">[</span><span class="ss">vvar</span><span class="pp">]</span> </span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">0xf7ff9000</span> 0xf7ffb000 0x2000     0x0        r--p  <span class="pp">[</span><span class="ss">vvar_vclock</span><span class="pp">]</span> </span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">0xf7ffb000</span> 0xf7ffe000 0x3000     0x0        r-xp  <span class="pp">[</span><span class="ss">vdso</span><span class="pp">]</span> </span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Start</span> Addr End Addr   Size       Offset     Perms File</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">0x08048000</span> 0x0804a000 0x2000     0x0        r-xp  /root/demo</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">0xf7ff5000</span> 0xf7ff9000 0x4000     0x0        r--p  <span class="pp">[</span><span class="ss">vvar</span><span class="pp">]</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">0xf7ff9000</span> 0xf7ffb000 0x2000     0x0        r--p  <span class="pp">[</span><span class="ss">vvar_vclock</span><span class="pp">]</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">0xf7ffb000</span> 0xf7ffe000 0x3000     0x0        r-xp  <span class="pp">[</span><span class="ss">vdso</span><span class="pp">]</span></span>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="ex">0xfffdd000</span> 0xffffe000 0x21000    0x0        rwxp  <span class="pp">[</span><span class="ss">stack</span><span class="pp">]</span></span></code></pre></div>
 <p>Analysis:</p>
 <ul>
-<li>At instruction 0x080480b9, program reads value from the address
-stored in edi to copy into eax.</li>
-<li>Register edi = 0x4, which is out of the memory map,
-inaccessible.</li>
-<li>Program crashes when try to read value stored at address 0x4.</li>
+<li>Register edi stores 0x4.</li>
+<li>Through memory map, we know 0x4 is out of process address space
+(inaccessible).</li>
+<li>Instruction 0x080480b9 reads value from 0x4 in edi to copy into eax.
+The program crashes due to read to the inaccessible address, 0x4.</li>
 </ul>
 </div>
 </div>
@@ -214,6 +214,9 @@ class="header-section-number">4</span> References</h1>
 <ul>
 <li><a href="https://en.wikipedia.org/wiki/Segmentation_fault">Wikipedia
 Segmentation Fault</a>.</li>
+<li><a
+href="https://github.com/johnnyb/programming_under_the_hood">Programming
+from the Ground Up by Jonathan Bartlett.</a>.</li>
 </ul>
 <footer class="footer text-muted">
    <div align="center">      

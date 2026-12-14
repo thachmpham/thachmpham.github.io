@@ -96,20 +96,20 @@ eip            0x80480b9           0x80480b9 <_start+5>
 Step 4: Memory map.
 ```sh
 $ info proc mappings
-Start Addr End Addr   Size       Offset     Perms File 
-0x08048000 0x0804a000 0x2000     0x0        r-xp  /root/demo 
-0xf7ff5000 0xf7ff9000 0x4000     0x0        r--p  [vvar] 
-0xf7ff9000 0xf7ffb000 0x2000     0x0        r--p  [vvar_vclock] 
-0xf7ffb000 0xf7ffe000 0x3000     0x0        r-xp  [vdso] 
+Start Addr End Addr   Size       Offset     Perms File
+0x08048000 0x0804a000 0x2000     0x0        r-xp  /root/demo
+0xf7ff5000 0xf7ff9000 0x4000     0x0        r--p  [vvar]
+0xf7ff9000 0xf7ffb000 0x2000     0x0        r--p  [vvar_vclock]
+0xf7ffb000 0xf7ffe000 0x3000     0x0        r-xp  [vdso]
 0xfffdd000 0xffffe000 0x21000    0x0        rwxp  [stack]
 ```
 
 
 Analysis:
 
-- At instruction 0x080480b9, program reads value from the address stored in edi to copy into eax.
-- Register edi = 0x4, which is out of the memory map, inaccessible.
-- Program crashes when try to read value stored at address 0x4.
+- Register edi stores 0x4.
+- Through memory map, we know 0x4 is out of process address space (inaccessible).
+- Instruction 0x080480b9 reads value from 0x4 in edi to copy into eax. The program crashes due to read to the inaccessible address, 0x4.
 
 :::
 ::::::::::::::
@@ -117,3 +117,4 @@ Analysis:
 
 # References
 - [Wikipedia Segmentation Fault](https://en.wikipedia.org/wiki/Segmentation_fault).
+- [Programming from the Ground Up by Jonathan Bartlett.](https://github.com/johnnyb/programming_under_the_hood).
