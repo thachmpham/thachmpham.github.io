@@ -208,7 +208,7 @@ class="header-section-number">4</span> Redirect Trace to File</h1>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># redirect trace to file</span></span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="bu">exec</span> <span class="dv">3</span><span class="op">&gt;</span> /var/log/debug</span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="va">BASH_XTRACEFD</span><span class="op">=</span>3</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="va">PS4</span><span class="op">=</span><span class="st">&#39;$BASH_SOURCE:$LINENO: &#39;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="va">PS4</span><span class="op">=</span><span class="st">&#39;$BASH_SOURCE:$LINENO:${FUNCNAME[0]}: &#39;</span></span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-x</span></span>
 <span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="dt">{</span><span class="dv">1</span><span class="dt">..</span><span class="dv">300</span><span class="dt">}</span><span class="kw">;</span> <span class="cf">do</span></span>

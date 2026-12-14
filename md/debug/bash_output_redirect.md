@@ -115,7 +115,7 @@ Step 1: Edit run.sh.
 # redirect trace to file
 exec 3> /var/log/debug
 BASH_XTRACEFD=3
-PS4='$BASH_SOURCE:$LINENO: '
+PS4='$BASH_SOURCE:$LINENO:${FUNCNAME[0]}: '
 set -x
 
 for i in {1..300}; do
