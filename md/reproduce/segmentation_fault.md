@@ -109,7 +109,7 @@ Analysis:
 
 - Register edi stores 0x4.
 - Through memory map, we know 0x4 is out of process address space (inaccessible).
-- Instruction 0x080480b9 reads value from 0x4 in edi to copy into eax. The program crashes due to read to the inaccessible address, 0x4.
+- Instruction 0x080480b9 reads value from 0x4 in edi to copy into eax. The program crashes when trying to read the inaccessible address, 0x4.
 
 :::
 ::::::::::::::
