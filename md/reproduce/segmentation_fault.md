@@ -12,11 +12,31 @@ Common reasons of segmentation fault (SIGSEGV):
 
 
 # Lab
+
+:::::::::::::: {.columns}
+::: {.column width=50%}
+
+**Option 1: Fedora**
+
 - Setup [Fedora 1 Node](/html/lab/fedora_1n.html).
 - Install packages.
 ```sh
 vm$ dnf install -y binutils gcc gdb
 ```
+
+:::
+::: {.column width=50%}
+
+**Option 2: Alpine**
+
+- Setup [Alpine 1 Node](/html/lab/alpine_1n.html).
+- Install packages.
+```sh
+vm$ apk add build-base
+```
+
+:::
+::::::::::::::
 
 
 # Inaccessible Address
