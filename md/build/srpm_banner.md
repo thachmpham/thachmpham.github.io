@@ -1,5 +1,5 @@
 ---
-title: 'Building Banner from SRPM'
+title: 'Build Banner from SRPM'
 subtitle: '(Open Source Rebuild Series)'
 ---
 

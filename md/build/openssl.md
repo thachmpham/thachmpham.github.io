@@ -1,5 +1,5 @@
 ---
-title: 'Building OpenSSL'
+title: 'Build OpenSSL'
 subtitle: '(Open Source Rebuild Series)'
 ---
 

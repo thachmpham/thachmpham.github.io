@@ -33,6 +33,7 @@ title: "A Developer Diary"
 
 - [Build Banner from SRPM](/html/build/srpm_banner.html).
 - [Build OpenSSL](/html/build/openssl.html).
+- [Build CPython](/html/build/cpython.html).
 
 <br>
 
