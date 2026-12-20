@@ -103,7 +103,7 @@ $ tail -f /var/log/debug
 ::::::::::::::
 
 
-# Redirect Trace to File
+## Redirect Trace to File
 
 :::::::::::::: {.columns}
 ::: {.column width=50%}
