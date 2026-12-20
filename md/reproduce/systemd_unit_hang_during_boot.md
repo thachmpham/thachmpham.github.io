@@ -9,28 +9,26 @@ Investigate the case that a systemd unit hang during boot, before the login prom
 
 
 # Lab
-Setup lab: [Fedora 1 Node](/html/lab/fedora_1n.html)
-
+- Step 1: Setup [Fedora 1 Node](/html/lab/fedora_1n.html).
+- Step 2: Install packages.
+```sh
+vm$ dnf install httpd
+```
 
 # Reproduce
 
 :::::::::::::: {.columns}
 ::: {.column width=50%}
 
-Step 1: Install httpd.
-```sh
-vm$ dnf install httpd
-```
-
-Step 2: Create a loop script.
+Step 1: Create loop script.
 ```sh
 vm$ vi /usr/bin/loop.sh
 # -------------------- #
 #!/usr/bin/bash
 
 for i in {1..300}; do
-        echo "httpd: loop $i"
-        sleep 1
+    echo "httpd: loop $i"
+    sleep 1
 done
 
 echo "httpd: ready"
@@ -40,10 +38,10 @@ echo "httpd: exit"
 exit 1
 # -------------------- #
 
-vm$ chmod 777 /usr/bin/loop.sh
+vm$ chmod +x /usr/bin/loop.sh
 ```
 
-Step 3: Modify httpd service to start from loop.sh. It starts before the login promt, serial-getty@ttyS0.service.
+Step 2: Modify httpd service to start from loop.sh. It starts before the login promt, serial-getty@ttyS0.service.
 ```sh
 vm$ systemctl cat httpd.service
 # /usr/lib/systemd/system/httpd.service
@@ -62,7 +60,7 @@ ExecStop=pkill loop.sh
 :::
 ::: {.column width=50%}
 
-Step 4: Reload new configuration.
+Step 3: Reload new configuration.
 ```sh
 vm$ systemctl daemon-reload
 
@@ -77,12 +75,12 @@ serial-getty@ttyS0.service
   ├─httpd.service
 ```
 
-Step 5: Enable starting httpd.service on boot.
+Step 4: Enable starting httpd.service on boot.
 ```sh
 vm$ systemctl enable httpd
 ```
 
-Step 6: Reboot.
+Step 5: Reboot.
 ```sh
 vm$ reboot
 # reboot hang for 5 minutes without login prompt

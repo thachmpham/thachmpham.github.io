@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.11" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Audit: Watch Files &amp; Directories</title>
+  <title>Audit: Which Process Created a Given File</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -107,7 +107,7 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">Audit: Watch Files &amp; Directories</h1>
+<h1 class="title">Audit: Which Process Created a Given File</h1>
 <p class="subtitle">(Debug Series)</p>
 </header>
 <nav id="TOC" role="doc-toc">
@@ -128,7 +128,11 @@ class="toc-section-number">6</span> References</a></li>
 </nav>
 <h1 data-number="1" id="overview"><span
 class="header-section-number">1</span> Overview</h1>
-<p>Investigate a file is created or changed by which program.</p>
+<ul>
+<li>Problem: Find which process, program created a given file.</li>
+<li>Solution: Use Linux Audit rules to monitor file creation events and
+capture the responsible process information.</li>
+</ul>
 <h1 data-number="2" id="lab"><span
 class="header-section-number">2</span> Lab</h1>
 <p>Step 1: Setup <a href="/html/lab/fedora_1n.html">Fedora 1

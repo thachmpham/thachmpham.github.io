@@ -139,21 +139,24 @@ class="header-section-number">1</span> Overview</h1>
 login prompt.</p>
 <h1 data-number="2" id="lab"><span
 class="header-section-number">2</span> Lab</h1>
-<p>Setup lab: <a href="/html/lab/fedora_1n.html">Fedora 1 Node</a></p>
+<ul>
+<li>Step 1: Setup <a href="/html/lab/fedora_1n.html">Fedora 1
+Node</a>.</li>
+<li>Step 2: Install packages.</li>
+</ul>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> dnf install httpd</span></code></pre></div>
 <h1 data-number="3" id="reproduce"><span
 class="header-section-number">3</span> Reproduce</h1>
 <div class="columns">
 <div class="column" style="width:50%;">
-<p>Step 1: Install httpd.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> dnf install httpd</span></code></pre></div>
-<p>Step 2: Create a loop script.</p>
+<p>Step 1: Create loop script.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> vi /usr/bin/loop.sh</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># -------------------- #</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/bash</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="dt">{</span><span class="dv">1</span><span class="dt">..</span><span class="dv">300</span><span class="dt">}</span><span class="kw">;</span> <span class="cf">do</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">echo</span> <span class="st">&quot;httpd: loop </span><span class="va">$i</span><span class="st">&quot;</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sleep</span> 1</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">echo</span> <span class="st">&quot;httpd: loop </span><span class="va">$i</span><span class="st">&quot;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sleep</span> 1</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;httpd: ready&quot;</span></span>
@@ -163,8 +166,8 @@ class="header-section-number">3</span> Reproduce</h1>
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span> 1</span>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co"># -------------------- #</span></span>
 <span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> chmod 777 /usr/bin/loop.sh</span></code></pre></div>
-<p>Step 3: Modify httpd service to start from loop.sh. It starts before
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> chmod +x /usr/bin/loop.sh</span></code></pre></div>
+<p>Step 2: Modify httpd service to start from loop.sh. It starts before
 the login promt, serial-getty@ttyS0.service.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl cat httpd.service</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># /usr/lib/systemd/system/httpd.service</span></span>
@@ -179,7 +182,7 @@ the login promt, serial-getty@ttyS0.service.</p>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="va">ExecStart</span><span class="op">=</span>/usr/bin/loop.sh</span>
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="va">ExecStop</span><span class="op">=</span>pkill <span class="ex">loop.sh</span></span></code></pre></div>
 </div><div class="column" style="width:50%;">
-<p>Step 4: Reload new configuration.</p>
+<p>Step 3: Reload new configuration.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl daemon-reload</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl list-dependencies httpd.service <span class="at">--before</span></span>
@@ -191,9 +194,9 @@ the login promt, serial-getty@ttyS0.service.</p>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="ex">serial-getty@ttyS0.service</span></span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="ex">├─dev-ttyS0.device</span></span>
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="ex">├─httpd.service</span></span></code></pre></div>
-<p>Step 5: Enable starting httpd.service on boot.</p>
+<p>Step 4: Enable starting httpd.service on boot.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> systemctl enable httpd</span></code></pre></div>
-<p>Step 6: Reboot.</p>
+<p>Step 5: Reboot.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vm$</span> reboot</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># reboot hang for 5 minutes without login prompt</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># because http.service stuck in loop.sh</span></span>

@@ -1,11 +1,12 @@
 ---
-title: 'Audit: Watch Files & Directories'
+title: 'Audit: Which Process Created a Given File'
 subtitle: '(Debug Series)'
 ---
 
 
 # Overview
-Investigate a file is created or changed by which program.
+- Problem: Find which process, program created a given file.
+- Solution: Use Linux Audit rules to monitor file creation events and capture the responsible process information.
 
 
 # Lab
