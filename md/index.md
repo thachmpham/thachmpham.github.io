@@ -44,7 +44,6 @@ title: "A Developer Diary"
 
 - [C/C++: Reverse Stack Frame](/html/debug/reverse_stack.html).
 - [Bash: Redirect Output to File](/html/debug/bash_output_redirect.html).
-- [Audit: Which Process Created a Given File](/html/debug/audit_watch_file.html).
 
 :::
 ::: {.column width=60%}
@@ -77,7 +76,7 @@ title: "A Developer Diary"
 
 - [RPM: Failed Dependencies](/html/reproduce/rpm_failed_dependencies.html).
 - [Permission Denied](/html/reproduce/permission_denied.html).
-- [File Size Keeps Growing](/html/reproduce/file_size_keeps_growing.html)
+- [File Size Keeps Growing](/html/reproduce/file_size_keeps_growing.html).
 
 **Multithreading**
 
