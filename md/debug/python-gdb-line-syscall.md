@@ -1,5 +1,5 @@
 ---
-title: 'python-gdb.py: Which Python Line Invokes the Syscall'
+title: 'python-gdb: Syscall to Python Line'
 subtitle: '(Debug Series)'
 ---
 

@@ -44,7 +44,7 @@ title: "A Developer Diary"
 
 - [C/C++: Reverse Stack Frame](/html/debug/reverse_stack.html).
 - [Bash: Redirect Output to File](/html/debug/bash_output_redirect.html).
-- [python-gdb.py: Which Python Line Invokes the Syscall](/html/debug/python-gdb-line-syscall.html).
+- [python-gdb: Syscall to Python Line](/html/debug/python-gdb-line-syscall.html).
 
 :::
 ::: {.column width=60%}
