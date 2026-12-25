@@ -34,6 +34,7 @@ title: "A Developer Diary"
 - [Build Banner from SRPM](/html/build/srpm_banner.html).
 - [Build OpenSSL](/html/build/openssl.html).
 - [Build CPython](/html/build/cpython.html).
+- [Build Socat](/html/build/socat.html).
 
 <br>
 
@@ -55,6 +56,7 @@ title: "A Developer Diary"
 * * * * *
 
 - [Inject I/O Disk Error](/html/fault_injection/disk_eio.html).
+- [Strace Tampering](/html/fault_injection/strace_tampering.html).
 
 <br>
 

@@ -46,6 +46,7 @@ Downloaded: banner-1.3.6.tar.gz
 
 Step 2: Prepare rpmbuild directory.
 ```sh
+$ rpmdev-setuptree
 $ cp banner-1.3.6.tar.gz ~/rpmbuild/SOURCES/
 
 $ rpmbuild -bp banner.spec
