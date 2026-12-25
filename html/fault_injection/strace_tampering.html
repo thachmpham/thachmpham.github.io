@@ -116,12 +116,20 @@
 class="toc-section-number">1</span> Overview</a></li>
 <li><a href="#lab" id="toc-lab"><span
 class="toc-section-number">2</span> Lab</a></li>
+<li><a href="#inject-eagain" id="toc-inject-eagain"><span
+class="toc-section-number">3</span> Inject EAGAIN</a></li>
 <li><a href="#references" id="toc-references"><span
-class="toc-section-number">3</span> References</a></li>
+class="toc-section-number">4</span> References</a></li>
 </ul>
 </nav>
 <h1 data-number="1" id="overview"><span
 class="header-section-number">1</span> Overview</h1>
+<ul>
+<li>Start a unix socket server.</li>
+<li>Start a unix socket client.</li>
+<li>Inject EAGAIN error to the client when it sends messages to
+server.</li>
+</ul>
 <h1 data-number="2" id="lab"><span
 class="header-section-number">2</span> Lab</h1>
 <div class="columns">
@@ -138,9 +146,69 @@ class="header-section-number">2</span> Lab</h1>
 <div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cont$</span> dnf <span class="at">-y</span> socat strace</span></code></pre></div>
 </div>
 </div>
-<h1 data-number="3" id="references"><span
-class="header-section-number">3</span> References</h1>
+<h1 data-number="3" id="inject-eagain"><span
+class="header-section-number">3</span> Inject EAGAIN</h1>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p>Step 1: Start unix socket server.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">server$</span> socat unix-listen:/tmp/hello.sock,unlink-early stdout</span></code></pre></div>
+<p>Step 2: Start unix socket client.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">client$</span> socat stdin unix-connect:/tmp/hello.sock</span></code></pre></div>
+<p>Step 3: Check PIDs.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ps x <span class="kw">|</span> <span class="fu">grep</span> socat</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">9444</span> pts/0    S+     0:00 socat unix-listen:/tmp/hello.sock,unlink-early stdout</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">9447</span> pts/4    S+     0:00 socat stdin unix-connect:/tmp/hello.sock</span></code></pre></div>
+<p>Step 4: Inject EAGAIN to the first write syscalls made by client.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">client$</span> strace <span class="at">-e</span> inject=write:error=EAGAIN:when=1 <span class="at">-f</span> <span class="at">-yy</span> <span class="at">-p</span> 9447</span></code></pre></div>
+<p>Step 5: From client, send hello to server.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#client$ socat stdin unix-connect:/tmp/hello.sock</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">hello</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">2026/12/25</span> 09:18:14 socat<span class="pp">[</span><span class="ss">9447</span><span class="pp">]</span> W write<span class="er">(</span><span class="ex">5,</span> 0xaaaae24bc000, 6<span class="kw">)</span><span class="bu">:</span> Resource temporarily unavailable</span></code></pre></div>
+<p>On EAGAIN, client prints the warning message “Resource temporarily
+unavailable” and retry to send the message to server.</p>
+</div><div class="column" style="width:50%;">
+<p><strong>Code Review</strong></p>
+<p>The client transfers data to server by function writefull that will
+invoke write syscall.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// socat/sysutils.c</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">ssize_t</span> writefull<span class="op">(</span><span class="dt">int</span> fd<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>buff<span class="op">,</span> <span class="dt">size_t</span> bytes<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>   <span class="dt">size_t</span> writt <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>   <span class="dt">ssize_t</span> chk<span class="op">;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>   <span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        chk <span class="op">=</span> Write<span class="op">(</span>fd<span class="op">,</span> <span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*)</span>buff <span class="op">+</span> writt<span class="op">,</span> bytes <span class="op">-</span> writt<span class="op">);</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>chk <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">switch</span> <span class="op">(</span>errno<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>                <span class="cf">case</span> EINTR<span class="op">:</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>                <span class="cf">case</span> EAGAIN<span class="op">:</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>                    Warn4<span class="op">(</span><span class="st">&quot;write(</span><span class="sc">%d</span><span class="st">, </span><span class="sc">%p</span><span class="st">, &quot;</span>F_Zu<span class="st">&quot;): </span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> fd<span class="op">,</span> <span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*)</span>buff<span class="op">+</span>writt<span class="op">,</span> bytes<span class="op">-</span>writt<span class="op">,</span> strerror<span class="op">(</span>errno<span class="op">));</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>                    Sleep<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>                <span class="cf">default</span><span class="op">:</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>writt<span class="op">+</span>chk <span class="op">&lt;</span> bytes<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>            Warn4<span class="op">(</span><span class="st">&quot;write(</span><span class="sc">%d</span><span class="st">, </span><span class="sc">%p</span><span class="st">, &quot;</span>F_Zu<span class="st">&quot;): only wrote &quot;</span>F_Zu<span class="st">&quot; bytes, trying to continue &quot;</span><span class="op">,</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>                    fd<span class="op">,</span> <span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*)</span>buff<span class="op">+</span>writt<span class="op">,</span> bytes<span class="op">-</span>writt<span class="op">,</span> chk<span class="op">);</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>            writt <span class="op">+=</span> chk<span class="op">;</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>            writt <span class="op">=</span> bytes<span class="op">;</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>   <span class="op">}</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>   <span class="cf">return</span> writt<span class="op">;</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+</div>
+</div>
+<h1 data-number="4" id="references"><span
+class="header-section-number">4</span> References</h1>
 <ul>
+<li><a href="https://man7.org/linux/man-pages/man1/strace.1.html">Strace
+Manual</a>.</li>
 <li><a
 href="https://salvatoresecurity.com/exploiting-race-conditions-with-strace/">Exploit
 Race Conditions with Strace, Mike Salvatore</a>.</li>
