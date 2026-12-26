@@ -47,8 +47,7 @@ title: "A Developer Diary"
 - [Bash: Redirect Output to File](/html/debug/bash_output_redirect.html).
 - [python-gdb: Syscall to Python Line](/html/debug/python-gdb-line-syscall.html).
 
-:::
-::: {.column width=60%}
+<br>
 
 
 ## Fault Injection
@@ -57,6 +56,14 @@ title: "A Developer Diary"
 
 - [Inject I/O Disk Error](/html/fault_injection/disk_eio.html).
 - [Strace Tampering](/html/fault_injection/strace_tampering.html).
+
+
+:::
+::: {.column width=60%}
+
+
+## CVE
+- [[CVE-2017-18018] CHOWN: Race Condition with Symlink](/html/cve/cve-2017-18018-chown-race-condition.html)
 
 <br>
 
@@ -89,6 +96,9 @@ title: "A Developer Diary"
 
 - [GCC: GLIBC Version Not Found](/html/reproduce/gcc_glibc_version_not_found.html).
 - [SIGSEGV: Segmentation Fault](html/reproduce/segmentation_fault.html)
+
+
+
 
 :::
 ::::::::::::::

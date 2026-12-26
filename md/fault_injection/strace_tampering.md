@@ -122,5 +122,3 @@ ssize_t writefull(int fd, const void *buff, size_t bytes) {
 
 # References
 - [Strace Manual](https://man7.org/linux/man-pages/man1/strace.1.html).
-- [Exploit Race Conditions with Strace, Mike Salvatore](https://salvatoresecurity.com/exploiting-race-conditions-with-strace/).
-- [CVE-2017-18018](https://www.cve.org/CVERecord?id=CVE-2017-18018).
