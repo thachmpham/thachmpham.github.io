@@ -32,7 +32,7 @@ host$ docker exec -it rpm bash
 
 Step 2: Install dependencies.
 ```sh
-$ dnf install -y net-tools openssl
+$ dnf builddef -y socat
 ```
 
 :::
