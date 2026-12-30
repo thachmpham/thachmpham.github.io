@@ -17,7 +17,7 @@ Step 1: Set up a fedora container to build and run the rpm.
 ```sh
 host$ git clone https://github.com/thachmpham/lab.git
 
-host$ cd build/rpm
+host$ cd rpm
 host$ docker compose build
 host$ docker compose up --detach
 ```
